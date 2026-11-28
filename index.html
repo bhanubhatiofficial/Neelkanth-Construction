@@ -1,0 +1,1956 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Neelkanth Construction</title>
+  <link rel="icon" type="image/png" href="Logo.png">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #1d1d1f;
+      --text-secondary: #6e6e73;
+      --primary: #1a73e8;
+      --primary-soft: #d3e3fd;
+      --green: #18a34a;
+      --green-hover: #15803d;
+      --blue: #1a73e8;
+      --blue-hover: #1558b0;
+      --orange: #ea580c;
+      --orange-hover: #c2410c;
+      --dark: #1d1d1f;
+      --danger: #e53935;
+      --border: #e2e6ec;
+      --grid-border: #e5e7eb;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    #welcome-screen {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.75s var(--ease), transform 0.75s var(--ease), visibility 0.75s;
+    }
+
+    #welcome-screen.hide {
+      opacity: 0;
+      transform: scale(1.04);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .welcome-logo {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      border-radius: 18px;
+      opacity: 0;
+      transform: translateY(14px);
+      animation: fadeUp 0.75s var(--ease) 0.1s forwards;
+    }
+
+    .welcome-shri {
+      font-size: clamp(1.9rem, 5vw, 2.8rem);
+      font-weight: 700;
+      color: #c87d14;
+      opacity: 0;
+      transform: translateY(14px);
+      animation: fadeUp 0.8s var(--ease) 0.25s forwards;
+    }
+
+    .welcome-sub {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeUp 0.8s var(--ease) 0.4s forwards;
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .top-brand-bar {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      padding: 8px 18px;
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 250;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    .top-brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-self: start;
+    }
+
+    .top-brand-logo {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      border-radius: 10px;
+      transition: transform 0.28s var(--ease);
+    }
+
+    .top-brand-logo:hover {
+      transform: scale(1.08) rotate(-2deg);
+    }
+
+    .top-brand-name {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+    }
+
+    .shri-center {
+      justify-self: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #c87d14;
+      user-select: none;
+    }
+
+    #login-view {
+      min-height: calc(100vh - 61px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 390px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 34px 28px;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.5s var(--ease);
+    }
+
+    .login-logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .login-logo-wrap img {
+      width: 72px;
+      height: 72px;
+      object-fit: contain;
+      border-radius: 16px;
+    }
+
+    .login-title {
+      font-size: 1.4rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .login-sub {
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #3a3a3c;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.14);
+    }
+
+    input:disabled, select:disabled {
+      background: #eceef2;
+      color: #7c828d;
+      cursor: not-allowed;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap input {
+      padding-right: 48px;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 6px;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: none;
+      background: #111111;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.22s var(--ease), transform 0.22s var(--ease), box-shadow 0.22s var(--ease);
+    }
+
+    .eye-btn:hover {
+      background: #2c2c2e;
+      transform: scale(1.08);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .eye-btn:active {
+      transform: scale(0.94);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: none;
+      font-size: 0.94rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.24s var(--ease), background 0.24s var(--ease), box-shadow 0.24s var(--ease), filter 0.24s var(--ease);
+    }
+
+    .btn:hover {
+      transform: translateY(-3px) scale(1.025);
+      filter: brightness(1.04);
+    }
+
+    .btn:active {
+      transform: translateY(0) scale(0.96);
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(24, 163, 74, 0.24);
+    }
+
+    .btn-green:hover {
+      background: var(--green-hover);
+      box-shadow: 0 10px 22px rgba(24, 163, 74, 0.34);
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(26, 115, 232, 0.24);
+    }
+
+    .btn-blue:hover {
+      background: var(--blue-hover);
+      box-shadow: 0 10px 22px rgba(26, 115, 232, 0.34);
+    }
+
+    .btn-orange {
+      background: var(--orange);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(234, 88, 12, 0.24);
+    }
+
+    .btn-orange:hover {
+      background: var(--orange-hover);
+      box-shadow: 0 10px 22px rgba(234, 88, 12, 0.34);
+    }
+
+    .btn-dark {
+      background: var(--dark);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+    }
+
+    .btn-dark:hover {
+      background: #333336;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.24);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: #d8dce2;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
+    }
+
+    .btn-danger {
+      background: rgba(229, 57, 53, 0.1);
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(229, 57, 53, 0.3);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 0.85rem;
+      text-align: center;
+      margin-top: 12px;
+      min-height: 20px;
+    }
+
+    #app-view {
+      display: none;
+      min-height: calc(100vh - 61px);
+      padding-bottom: 86px;
+    }
+
+    .banner-shell {
+      width: 100%;
+      padding: 14px 16px 0;
+      display: flex;
+      justify-content: center;
+    }
+
+    .banner-header {
+      position: relative;
+      display: inline-block;
+      max-width: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      background: #1d1d1f;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .banner-img {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      image-rendering: -webkit-optimize-contrast;
+    }
+
+    .banner-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0) 100%);
+    }
+
+    .banner-pill {
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.94);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+      transition: transform 0.24s var(--ease), box-shadow 0.24s var(--ease), background 0.2s var(--ease);
+    }
+
+    .banner-pill:hover {
+      transform: translateY(-2px) scale(1.05);
+      background: #ffffff;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.24);
+    }
+
+    .banner-pill:active {
+      transform: scale(0.95);
+    }
+
+    .pill-logout {
+      color: #d32f2f;
+    }
+
+    .pill-lang {
+      color: #1d1d1f;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    .page-section {
+      display: none;
+      animation: fadeIn 0.3s var(--ease);
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    .mode-badge-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .mode-badge {
+      background: var(--blue);
+      color: #ffffff;
+      padding: 7px 20px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 3px 10px rgba(26, 115, 232, 0.22);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 680px;
+      margin: 0 auto 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .sub-tabs {
+      display: inline-flex;
+      background: #eef1f5;
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .sub-tab-btn {
+      padding: 7px 14px;
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: background 0.22s var(--ease), color 0.22s var(--ease), transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    }
+
+    .sub-tab-btn:hover {
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .sub-tab-btn.active {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.09);
+    }
+
+    .site-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .site-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: #f1f3f6;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .chip button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 1rem;
+      line-height: 1;
+      transition: transform 0.2s var(--ease), color 0.2s var(--ease);
+    }
+
+    .chip button:hover {
+      color: var(--danger);
+      transform: scale(1.25);
+    }
+
+    .slip-form-wrap {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .form-footer {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .search-bar-box {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .search-bar-box input {
+      padding-left: 42px;
+      border-radius: 999px;
+      background: #ffffff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .search-bar-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-secondary);
+      pointer-events: none;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .excel-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--grid-border);
+      border-radius: 12px;
+      background: #ffffff;
+    }
+
+    table.excel-grid {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+      font-size: 0.88rem;
+    }
+
+    table.excel-grid th {
+      background: #f4f6f9;
+      color: #4b5563;
+      font-weight: 600;
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--grid-border);
+      border-right: 1px solid var(--grid-border);
+      white-space: nowrap;
+    }
+
+    table.excel-grid td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--grid-border);
+      border-right: 1px solid var(--grid-border);
+      white-space: nowrap;
+    }
+
+    table.excel-grid tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.excel-grid th:last-child,
+    table.excel-grid td:last-child {
+      border-right: none;
+    }
+
+    table.excel-grid tbody tr:hover {
+      background: #f9fafb;
+    }
+
+    .empty-row td {
+      text-align: center;
+      color: var(--text-secondary);
+      padding: 28px;
+      font-size: 0.92rem;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #ffffff;
+      border-top: 1px solid #e5e7eb;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px 10px;
+      z-index: 300;
+      box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.04);
+    }
+
+    .nav-item {
+      border: none;
+      background: transparent;
+      color: #5f6368;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 2px 0;
+      transition: color 0.22s var(--ease), transform 0.22s var(--ease);
+    }
+
+    .nav-icon-pill {
+      width: 56px;
+      height: 32px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.25s var(--ease), color 0.25s var(--ease), transform 0.25s var(--ease);
+    }
+
+    .nav-item:hover {
+      color: #0b57d0;
+    }
+
+    .nav-item:hover .nav-icon-pill {
+      background: #eaf1fe;
+      transform: translateY(-2px) scale(1.06);
+    }
+
+    .nav-item.active {
+      color: #0b57d0;
+      font-weight: 700;
+    }
+
+    .nav-item.active .nav-icon-pill {
+      background: var(--primary-soft);
+      color: #0b57d0;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 500;
+    }
+
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 440px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+      animation: fadeIn 0.25s var(--ease);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(29, 29, 31, 0.94);
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .top-brand-bar {
+        padding: 8px 12px;
+      }
+      .top-brand-logo {
+        width: 36px;
+        height: 36px;
+      }
+      .top-brand-name {
+        font-size: 0.9rem;
+      }
+      .action-row {
+        grid-template-columns: 1fr;
+        max-width: 360px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="welcome-screen">
+    <img src="Logo.png" alt="Logo" class="welcome-logo" onerror="this.style.display='none'">
+    <div class="welcome-shri">श्री गणेशाय नमः</div>
+    <div class="welcome-sub">Neelkanth Construction</div>
+  </div>
+
+  <div class="top-brand-bar">
+    <div class="top-brand-left">
+      <img src="Logo.png" alt="Logo" class="top-brand-logo" onerror="this.style.display='none'">
+      <span class="top-brand-name">Neelkanth Construction</span>
+    </div>
+    <div class="shri-center">श्री</div>
+    <div></div>
+  </div>
+
+  <div id="login-view">
+    <div class="login-card">
+      <div class="login-logo-wrap">
+        <img src="Logo.png" alt="Logo" onerror="this.style.display='none'">
+      </div>
+      <div class="login-title">Neelkanth Construction</div>
+      <div class="login-sub">Admin Portal Sign In</div>
+      <form id="login-form">
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input type="email" id="login-email" autocomplete="username" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="login-password" autocomplete="current-password" required>
+            <button type="button" class="eye-btn" id="toggle-password-btn" aria-label="Toggle password">
+              <svg id="eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-blue btn-full" id="login-btn">Sign In</button>
+        <div class="error-msg" id="login-error"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="app-view">
+    <div class="banner-shell">
+      <header class="banner-header">
+        <img src="Banner.jpg" alt="Banner" class="banner-img">
+        <div class="banner-overlay">
+          <button class="banner-pill pill-logout" id="logout-btn" data-i18n="logout">लॉगआउट</button>
+          <button class="banner-pill pill-lang" id="lang-btn">English</button>
+        </div>
+      </header>
+    </div>
+
+    <main class="container">
+      <section id="page-menu" class="page-section active">
+        <div id="menu-home-view">
+          <div class="mode-badge-wrap">
+            <div class="mode-badge" data-i18n="modeAdmin">मोड: एडमिन</div>
+          </div>
+
+          <div class="action-row">
+            <button class="btn btn-green" id="open-trip-slip-btn" data-i18n="newSlip">+ नई स्लिप</button>
+            <button class="btn btn-blue" id="open-diesel-slip-btn" data-i18n="dieselSlip">डीजल स्लिप</button>
+            <button class="btn btn-orange" id="open-expense-slip-btn" data-i18n="dailyExpense">दैनिक खर्चा</button>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="recentSlips">हाल की पर्चियां</div>
+              <div class="sub-tabs">
+                <button class="sub-tab-btn active" data-home-list="trips" data-i18n="tripsTab">ट्रिप</button>
+                <button class="sub-tab-btn" data-home-list="diesel" data-i18n="dieselTab">डीजल</button>
+                <button class="sub-tab-btn" data-home-list="expenses" data-i18n="expenseTab">दैनिक खर्चा</button>
+              </div>
+            </div>
+            <div class="excel-wrap">
+              <table class="excel-grid">
+                <thead id="home-thead"></thead>
+                <tbody id="home-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div id="trip-form-view" class="slip-form-wrap" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="newSlipTitle">नई स्लिप (ट्रिप)</div>
+              <button type="button" class="btn btn-secondary" id="close-trip-form-btn" data-i18n="backHome">वापस</button>
+            </div>
+            <form id="trip-form">
+              <div class="field">
+                <label for="trip-date" data-i18n="dateLabel">तारीख</label>
+                <input type="date" id="trip-date" required>
+              </div>
+              <div class="field">
+                <label for="trip-vehicle-no" data-i18n="vehicleNoLabel">गाड़ी नंबर</label>
+                <select id="trip-vehicle-no" required>
+                  <option value="" data-i18n="chooseOpt">विकल्प चुनें</option>
+                  <option value="7673">7673</option>
+                  <option value="1459">1459</option>
+                  <option value="1873">1873</option>
+                  <option value="Poclain">Poclain</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="trip-driver" data-i18n="driverLabel">ड्राइवर</label>
+                <select id="trip-driver" required>
+                  <option value="" data-i18n="chooseOpt">विकल्प चुनें</option>
+                  <option value="कलीम">कलीम</option>
+                  <option value="नईम">नईम</option>
+                  <option value="गोविंद">गोविंद</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="trip-material" data-i18n="materialLabel">सामग्री</label>
+                <select id="trip-material" required>
+                  <option value="" data-i18n="chooseOpt">विकल्प चुनें</option>
+                  <option value="मट्टी">मट्टी</option>
+                  <option value="कोपरा">कोपरा</option>
+                  <option value="पीली मिट्टी">पीली मिट्टी</option>
+                  <option value="मुरम">मुरम</option>
+                  <option value="गिट्टी">गिट्टी</option>
+                  <option value="रेत">रेत</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="trip-site" data-i18n="siteLabel">साइट</label>
+                <div class="site-input-row">
+                  <select id="trip-site" required></select>
+                  <button type="button" class="btn btn-dark quick-add-site-btn" style="padding: 11px 14px;">+</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="trip-qty" data-i18n="qtyLabel">मात्रा / ट्रिप</label>
+                <input type="number" step="0.01" id="trip-qty" placeholder="1" required>
+              </div>
+              <div class="form-footer">
+                <button type="submit" class="btn btn-green btn-full" data-i18n="saveSlip">स्लिप सेव करें</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div id="diesel-form-view" class="slip-form-wrap" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="dieselSlipTitle">नई डीजल स्लिप</div>
+              <button type="button" class="btn btn-secondary" id="close-diesel-form-btn" data-i18n="backHome">वापस</button>
+            </div>
+            <form id="diesel-form">
+              <div class="field">
+                <label for="diesel-date" data-i18n="dateLabel">तारीख</label>
+                <input type="date" id="diesel-date" required>
+              </div>
+              <div class="field">
+                <label for="diesel-vehicle-no" data-i18n="vehicleNoLabel">गाड़ी नंबर</label>
+                <select id="diesel-vehicle-no" required>
+                  <option value="" data-i18n="chooseOpt">विकल्प चुनें</option>
+                  <option value="7673">7673</option>
+                  <option value="1459">1459</option>
+                  <option value="1873">1873</option>
+                  <option value="Poclain">Poclain</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="diesel-driver" data-i18n="driverLabel">ड्राइवर</label>
+                <select id="diesel-driver" required>
+                  <option value="" data-i18n="chooseOpt">विकल्प चुनें</option>
+                  <option value="कलीम">कलीम</option>
+                  <option value="नईम">नईम</option>
+                  <option value="गोविंद">गोविंद</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="diesel-site" data-i18n="siteLabel">साइट</label>
+                <div class="site-input-row">
+                  <select id="diesel-site" required></select>
+                  <button type="button" class="btn btn-dark quick-add-site-btn" style="padding: 11px 14px;">+</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="diesel-liters" data-i18n="litersLabel">लीटर</label>
+                <input type="number" step="0.01" id="diesel-liters" placeholder="50" required>
+              </div>
+              <div class="field">
+                <label for="diesel-amount" data-i18n="amountLabel">राशि (₹)</label>
+                <input type="number" step="0.01" id="diesel-amount" placeholder="4500" required>
+              </div>
+              <div class="form-footer">
+                <button type="submit" class="btn btn-blue btn-full" data-i18n="saveDiesel">डीजल स्लिप सेव करें</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div id="expense-form-view" class="slip-form-wrap" style="display: none;">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title" data-i18n="expenseSlipTitle">दैनिक खर्चा एंट्री</div>
+              <button type="button" class="btn btn-secondary" id="close-expense-form-btn" data-i18n="backHome">वापस</button>
+            </div>
+            <form id="expense-form">
+              <div class="field">
+                <label for="exp-date" data-i18n="dateLabel">तारीख</label>
+                <input type="date" id="exp-date" required>
+              </div>
+              <div class="field">
+                <label for="exp-site" data-i18n="siteLabel">साइट</label>
+                <div class="site-input-row">
+                  <select id="exp-site" required></select>
+                  <button type="button" class="btn btn-dark quick-add-site-btn" style="padding: 11px 14px;">+</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="exp-vehicle" data-i18n="vehicleOptionalLabel">गाड़ी नंबर (वैकल्पिक)</label>
+                <select id="exp-vehicle">
+                  <option value="General" data-i18n="generalOpt">सामान्य / General</option>
+                  <option value="7673">7673</option>
+                  <option value="1459">1459</option>
+                  <option value="1873">1873</option>
+                  <option value="Poclain">Poclain</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="exp-detail" data-i18n="expenseDetailLabel">खर्चे का विवरण</label>
+                <input type="text" id="exp-detail" placeholder="चाय-नाश्ता, रिपेयर, ड्राइवर खर्चा..." required>
+              </div>
+              <div class="field">
+                <label for="exp-amount" data-i18n="amountLabel">राशि (₹)</label>
+                <input type="number" step="0.01" id="exp-amount" placeholder="500" required>
+              </div>
+              <div class="form-footer">
+                <button type="submit" class="btn btn-orange btn-full" data-i18n="saveExpense">खर्चा सेव करें</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-search" class="page-section">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" data-i18n="searchTitle">सर्च करें</div>
+            <div class="sub-tabs">
+              <button class="sub-tab-btn active" data-search-type="trips" data-i18n="tripsTab">ट्रिप</button>
+              <button class="sub-tab-btn" data-search-type="diesel" data-i18n="dieselTab">डीजल</button>
+              <button class="sub-tab-btn" data-search-type="expenses" data-i18n="expenseTab">दैनिक खर्चा</button>
+            </div>
+          </div>
+
+          <div class="search-bar-box">
+            <svg class="search-bar-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="search-input" placeholder="गाड़ी नंबर, ड्राइवर, साइट या विवरण लिखें...">
+          </div>
+
+          <div class="excel-wrap">
+            <table class="excel-grid">
+              <thead id="search-thead"></thead>
+              <tbody id="search-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-filter" class="page-section">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" data-i18n="filterTitle">फिल्टर रिकॉर्ड्स</div>
+            <div class="sub-tabs">
+              <button class="sub-tab-btn active" data-filter-type="trips" data-i18n="tripsTab">ट्रिप</button>
+              <button class="sub-tab-btn" data-filter-type="diesel" data-i18n="dieselTab">डीजल</button>
+              <button class="sub-tab-btn" data-filter-type="expenses" data-i18n="expenseTab">दैनिक खर्चा</button>
+            </div>
+          </div>
+
+          <div class="filter-grid">
+            <select id="f-site"><option value="">सभी साइट</option></select>
+            <select id="f-vehicle">
+              <option value="">सभी गाड़ियां</option>
+              <option value="7673">7673</option>
+              <option value="1459">1459</option>
+              <option value="1873">1873</option>
+              <option value="Poclain">Poclain</option>
+              <option value="General">General</option>
+            </select>
+            <select id="f-driver">
+              <option value="">सभी ड्राइवर</option>
+              <option value="कलीम">कलीम</option>
+              <option value="नईम">नईम</option>
+              <option value="गोविंद">गोविंद</option>
+              <option value="Locked (Poclain)">Locked (Poclain)</option>
+            </select>
+            <input type="date" id="f-date">
+          </div>
+
+          <div class="excel-wrap">
+            <table class="excel-grid">
+              <thead id="filter-thead"></thead>
+              <tbody id="filter-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-hisab" class="page-section">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title" data-i18n="hisabTitle">हिसाब और PDF</div>
+            <div class="sub-tabs">
+              <button class="sub-tab-btn active" data-hisab-type="trips" data-i18n="tripsHisab">ट्रिप हिसाब</button>
+              <button class="sub-tab-btn" data-hisab-type="diesel" data-i18n="dieselHisab">डीजल हिसाब</button>
+              <button class="sub-tab-btn" data-hisab-type="expenses" data-i18n="expenseHisab">खर्चा हिसाब</button>
+            </div>
+          </div>
+
+          <div class="filter-grid">
+            <select id="h-site"><option value="">सभी साइट</option></select>
+            <select id="h-vehicle">
+              <option value="">सभी गाड़ियां</option>
+              <option value="7673">7673</option>
+              <option value="1459">1459</option>
+              <option value="1873">1873</option>
+              <option value="Poclain">Poclain</option>
+              <option value="General">General</option>
+            </select>
+            <input type="date" id="h-from" title="From Date">
+            <input type="date" id="h-to" title="To Date">
+          </div>
+
+          <div class="stats-grid" id="hisab-stats"></div>
+
+          <div style="margin-bottom: 14px; display: flex; justify-content: flex-end;">
+            <button class="btn btn-dark" id="hisab-pdf-btn" data-i18n="downloadPdf">हिसाब PDF डाउनलोड करें</button>
+          </div>
+
+          <div class="excel-wrap">
+            <table class="excel-grid">
+              <thead id="hisab-thead"></thead>
+              <tbody id="hisab-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-page="menu">
+        <div class="nav-icon-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <span data-i18n="navMenu">मेन मेन्यू</span>
+      </button>
+      <button class="nav-item" data-page="search">
+        <div class="nav-icon-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </div>
+        <span data-i18n="navSearch">सर्च</span>
+      </button>
+      <button class="nav-item" data-page="filter">
+        <div class="nav-icon-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        </div>
+        <span data-i18n="navFilter">फिल्टर</span>
+      </button>
+      <button class="nav-item" data-page="hisab">
+        <div class="nav-icon-pill">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <span data-i18n="navHisab">हिसाब</span>
+      </button>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop" id="site-modal">
+    <div class="modal-box">
+      <div class="card-header" style="margin-bottom: 12px;">
+        <div class="card-title" data-i18n="manageSites">साइट जोड़ें / मैनेज करें</div>
+        <button type="button" class="btn btn-secondary" id="close-site-modal-btn" style="padding: 6px 12px;">✕</button>
+      </div>
+      <div class="site-input-row">
+        <input type="text" id="new-site-input" placeholder="नई साइट का नाम...">
+        <button type="button" class="btn btn-dark" id="add-site-btn" data-i18n="addBtn">जोड़ें</button>
+      </div>
+      <div class="site-chips" id="site-chips"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBT37h8WLlqIOrtKJ-S05TfD1lwEwIYHDQ",
+      authDomain: "neelkanth-construction-7773.firebaseapp.com",
+      databaseURL: "https://neelkanth-construction-7773-default-rtdb.firebaseio.com",
+      projectId: "neelkanth-construction-7773",
+      storageBucket: "neelkanth-construction-7773.firebasestorage.app",
+      messagingSenderId: "824080173399",
+      appId: "1:824080173399:web:22ce90530a656260a89612",
+      measurementId: "G-RTG19FLEMW"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
+    let currentLang = "hi";
+    let sitesData = {};
+    let tripsData = {};
+    let dieselData = {};
+    let expensesData = {};
+    let homeListType = "trips";
+    let searchType = "trips";
+    let filterType = "trips";
+    let hisabType = "trips";
+
+    const i18n = {
+      hi: {
+        logout: "लॉगआउट",
+        langToggle: "English",
+        modeAdmin: "मोड: एडमिन",
+        newSlip: "+ नई स्लिप",
+        dieselSlip: "डीजल स्लिप",
+        dailyExpense: "दैनिक खर्चा",
+        manageSites: "साइट जोड़ें / मैनेज करें",
+        recentSlips: "हाल की पर्चियां",
+        tripsTab: "ट्रिप",
+        dieselTab: "डीजल",
+        expenseTab: "दैनिक खर्चा",
+        newSlipTitle: "नई स्लिप (ट्रिप)",
+        dieselSlipTitle: "नई डीजल स्लिप",
+        expenseSlipTitle: "दैनिक खर्चा एंट्री",
+        backHome: "वापस",
+        dateLabel: "तारीख",
+        vehicleNoLabel: "गाड़ी नंबर",
+        vehicleOptionalLabel: "गाड़ी नंबर (वैकल्पिक)",
+        generalOpt: "सामान्य / General",
+        driverLabel: "ड्राइवर",
+        materialLabel: "सामग्री",
+        siteLabel: "साइट",
+        qtyLabel: "मात्रा / ट्रिप",
+        litersLabel: "लीटर",
+        amountLabel: "राशि (₹)",
+        expenseDetailLabel: "खर्चे का विवरण",
+        chooseOpt: "विकल्प चुनें",
+        saveSlip: "स्लिप सेव करें",
+        saveDiesel: "डीजल स्लिप सेव करें",
+        saveExpense: "खर्चा सेव करें",
+        searchTitle: "सर्च करें",
+        filterTitle: "फिल्टर रिकॉर्ड्स",
+        hisabTitle: "हिसाब और PDF",
+        tripsHisab: "ट्रिप हिसाब",
+        dieselHisab: "डीजल हिसाब",
+        expenseHisab: "खर्चा हिसाब",
+        downloadPdf: "हिसाब PDF डाउनलोड करें",
+        navMenu: "मेन मेन्यू",
+        navSearch: "सर्च",
+        navFilter: "फिल्टर",
+        navHisab: "हिसाब",
+        addBtn: "जोड़ें",
+        noRecords: "कोई पर्ची उपलब्ध नहीं है।"
+      },
+      en: {
+        logout: "Logout",
+        langToggle: "हिन्दी",
+        modeAdmin: "Mode: Admin",
+        newSlip: "+ New Slip",
+        dieselSlip: "Diesel Slip",
+        dailyExpense: "Daily Expense",
+        manageSites: "Add / Manage Sites",
+        recentSlips: "Recent Slips",
+        tripsTab: "Trips",
+        dieselTab: "Diesel",
+        expenseTab: "Expenses",
+        newSlipTitle: "New Slip (Trip)",
+        dieselSlipTitle: "New Diesel Slip",
+        expenseSlipTitle: "Daily Expense Entry",
+        backHome: "Back",
+        dateLabel: "Date",
+        vehicleNoLabel: "Vehicle No.",
+        vehicleOptionalLabel: "Vehicle No. (Optional)",
+        generalOpt: "General",
+        driverLabel: "Driver",
+        materialLabel: "Material",
+        siteLabel: "Site",
+        qtyLabel: "Trips / Qty",
+        litersLabel: "Liters",
+        amountLabel: "Amount (₹)",
+        expenseDetailLabel: "Expense Detail",
+        chooseOpt: "Select Option",
+        saveSlip: "Save Trip Slip",
+        saveDiesel: "Save Diesel Slip",
+        saveExpense: "Save Expense",
+        searchTitle: "Search Records",
+        filterTitle: "Filter Records",
+        hisabTitle: "Hisab & PDF",
+        tripsHisab: "Trips Hisab",
+        dieselHisab: "Diesel Hisab",
+        expenseHisab: "Expense Hisab",
+        downloadPdf: "Download Hisab PDF",
+        navMenu: "Main Menu",
+        navSearch: "Search",
+        navFilter: "Filter",
+        navHisab: "Hisab",
+        addBtn: "Add",
+        noRecords: "No slips available."
+      }
+    };
+
+    function applyLanguage() {
+      const dict = i18n[currentLang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById("lang-btn").textContent = dict.langToggle;
+      document.getElementById("search-input").placeholder = currentLang === "hi"
+        ? "गाड़ी नंबर, ड्राइवर, साइट या विवरण लिखें..."
+        : "Type vehicle no., driver, site or detail...";
+      document.getElementById("exp-detail").placeholder = currentLang === "hi"
+        ? "चाय-नाश्ता, रिपेयर, ड्राइवर खर्चा..."
+        : "Tea, repair, driver expense...";
+      renderSites();
+      renderAllTables();
+    }
+
+    document.getElementById("lang-btn").addEventListener("click", () => {
+      currentLang = currentLang === "hi" ? "en" : "hi";
+      applyLanguage();
+    });
+
+    const welcomeScreen = document.getElementById("welcome-screen");
+    setTimeout(() => {
+      welcomeScreen.classList.add("hide");
+    }, 1500);
+
+    const todayStr = new Date().toISOString().split("T")[0];
+    document.getElementById("trip-date").value = todayStr;
+    document.getElementById("diesel-date").value = todayStr;
+    document.getElementById("exp-date").value = todayStr;
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    const pwdInput = document.getElementById("login-password");
+    const eyeIcon = document.getElementById("eye-icon");
+    document.getElementById("toggle-password-btn").addEventListener("click", () => {
+      const isHidden = pwdInput.type === "password";
+      pwdInput.type = isHidden ? "text" : "password";
+      eyeIcon.innerHTML = isHidden
+        ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>'
+        : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle>';
+    });
+
+    function setupPoclainLock(vehicleSelectId, driverSelectId) {
+      const vSel = document.getElementById(vehicleSelectId);
+      const dSel = document.getElementById(driverSelectId);
+
+      const syncLock = () => {
+        let lockOpt = dSel.querySelector('option[value="Locked (Poclain)"]');
+        if (vSel.value === "Poclain") {
+          if (!lockOpt) {
+            lockOpt = document.createElement("option");
+            lockOpt.value = "Locked (Poclain)";
+            lockOpt.textContent = "Locked (Poclain)";
+            dSel.appendChild(lockOpt);
+          }
+          dSel.value = "Locked (Poclain)";
+          dSel.disabled = true;
+        } else {
+          if (lockOpt) lockOpt.remove();
+          dSel.disabled = false;
+          if (dSel.value === "Locked (Poclain)") dSel.value = "";
+        }
+      };
+      vSel.addEventListener("change", syncLock);
+      syncLock();
+    }
+
+    setupPoclainLock("trip-vehicle-no", "trip-driver");
+    setupPoclainLock("diesel-vehicle-no", "diesel-driver");
+
+    function showMenuHome() {
+      document.getElementById("menu-home-view").style.display = "block";
+      document.getElementById("trip-form-view").style.display = "none";
+      document.getElementById("diesel-form-view").style.display = "none";
+      document.getElementById("expense-form-view").style.display = "none";
+    }
+
+    document.getElementById("open-trip-slip-btn").addEventListener("click", () => {
+      document.getElementById("menu-home-view").style.display = "none";
+      document.getElementById("trip-form-view").style.display = "block";
+      document.getElementById("diesel-form-view").style.display = "none";
+      document.getElementById("expense-form-view").style.display = "none";
+    });
+
+    document.getElementById("open-diesel-slip-btn").addEventListener("click", () => {
+      document.getElementById("menu-home-view").style.display = "none";
+      document.getElementById("trip-form-view").style.display = "none";
+      document.getElementById("diesel-form-view").style.display = "block";
+      document.getElementById("expense-form-view").style.display = "none";
+    });
+
+    document.getElementById("open-expense-slip-btn").addEventListener("click", () => {
+      document.getElementById("menu-home-view").style.display = "none";
+      document.getElementById("trip-form-view").style.display = "none";
+      document.getElementById("diesel-form-view").style.display = "none";
+      document.getElementById("expense-form-view").style.display = "block";
+    });
+
+    document.getElementById("close-trip-form-btn").addEventListener("click", showMenuHome);
+    document.getElementById("close-diesel-form-btn").addEventListener("click", showMenuHome);
+    document.getElementById("close-expense-form-btn").addEventListener("click", showMenuHome);
+
+    const siteModal = document.getElementById("site-modal");
+    document.querySelectorAll(".quick-add-site-btn").forEach(b => {
+      b.addEventListener("click", () => siteModal.classList.add("show"));
+    });
+    document.getElementById("close-site-modal-btn").addEventListener("click", () => siteModal.classList.remove("show"));
+    siteModal.addEventListener("click", (e) => {
+      if (e.target === siteModal) siteModal.classList.remove("show");
+    });
+
+    document.querySelectorAll(".nav-item").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const page = btn.dataset.page;
+        document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".page-section").forEach(s => s.classList.remove("active"));
+        document.getElementById(`page-${page}`).classList.add("active");
+        if (page === "menu") showMenuHome();
+        if (page === "search") {
+          renderSearchTable();
+          setTimeout(() => document.getElementById("search-input").focus(), 100);
+        }
+        if (page === "filter") renderFilterTable();
+        if (page === "hisab") renderHisab();
+      });
+    });
+
+    document.querySelectorAll("[data-home-list]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-home-list]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        homeListType = btn.dataset.homeList;
+        renderHomeTable();
+      });
+    });
+
+    document.querySelectorAll("[data-search-type]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-search-type]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        searchType = btn.dataset.searchType;
+        renderSearchTable();
+      });
+    });
+
+    document.querySelectorAll("[data-filter-type]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-filter-type]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        filterType = btn.dataset.filterType;
+        document.getElementById("f-driver").style.display = filterType === "expenses" ? "none" : "block";
+        renderFilterTable();
+      });
+    });
+
+    document.querySelectorAll("[data-hisab-type]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-hisab-type]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        hisabType = btn.dataset.hisabType;
+        renderHisab();
+      });
+    });
+
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const password = pwdInput.value;
+      const errEl = document.getElementById("login-error");
+      const btn = document.getElementById("login-btn");
+      errEl.textContent = "";
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (err) {
+        errEl.textContent = "Invalid email or password.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Sign In";
+      }
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      await signOut(auth);
+      showToast(currentLang === "hi" ? "लॉगआउट हो गया" : "Signed out");
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById("login-view").style.display = "none";
+        document.getElementById("app-view").style.display = "block";
+        bindDatabaseListeners();
+      } else {
+        document.getElementById("login-view").style.display = "flex";
+        document.getElementById("app-view").style.display = "none";
+      }
+    });
+
+    let listenersBound = false;
+    function bindDatabaseListeners() {
+      if (listenersBound) return;
+      listenersBound = true;
+
+      onValue(ref(db, "sites"), (snap) => {
+        sitesData = snap.val() || {};
+        renderSites();
+      });
+
+      onValue(ref(db, "trips"), (snap) => {
+        tripsData = snap.val() || {};
+        renderAllTables();
+      });
+
+      onValue(ref(db, "diesel"), (snap) => {
+        dieselData = snap.val() || {};
+        renderAllTables();
+      });
+
+      onValue(ref(db, "expenses"), (snap) => {
+        expensesData = snap.val() || {};
+        renderAllTables();
+      });
+    }
+
+    document.getElementById("add-site-btn").addEventListener("click", async () => {
+      const input = document.getElementById("new-site-input");
+      const name = input.value.trim();
+      if (!name) return;
+      await push(ref(db, "sites"), { name });
+      input.value = "";
+      showToast(currentLang === "hi" ? "साइट जुड़ गई" : "Site added");
+    });
+
+    function renderSites() {
+      const chips = document.getElementById("site-chips");
+      const tripSelect = document.getElementById("trip-site");
+      const dieselSelect = document.getElementById("diesel-site");
+      const expSelect = document.getElementById("exp-site");
+      const filterSite = document.getElementById("f-site");
+      const hisabSite = document.getElementById("h-site");
+
+      const prevTrip = tripSelect.value;
+      const prevDiesel = dieselSelect.value;
+      const prevExp = expSelect.value;
+      const prevFilter = filterSite.value;
+      const prevHisab = hisabSite.value;
+
+      chips.innerHTML = "";
+      const chooseTxt = i18n[currentLang].chooseOpt;
+      const allSitesTxt = currentLang === "hi" ? "सभी साइट" : "All Sites";
+
+      tripSelect.innerHTML = `<option value="">${chooseTxt}</option>`;
+      dieselSelect.innerHTML = `<option value="">${chooseTxt}</option>`;
+      expSelect.innerHTML = `<option value="">${chooseTxt}</option>`;
+      filterSite.innerHTML = `<option value="">${allSitesTxt}</option>`;
+      hisabSite.innerHTML = `<option value="">${allSitesTxt}</option>`;
+
+      Object.entries(sitesData).forEach(([id, item]) => {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.innerHTML = `<span>${item.name}</span><button title="Delete">&times;</button>`;
+        chip.querySelector("button").addEventListener("click", async () => {
+          await remove(ref(db, `sites/${id}`));
+          showToast(currentLang === "hi" ? "साइट हट गई" : "Site removed");
+        });
+        chips.appendChild(chip);
+
+        [tripSelect, dieselSelect, expSelect, filterSite, hisabSite].forEach(sel => {
+          const o = document.createElement("option");
+          o.value = item.name;
+          o.textContent = item.name;
+          sel.appendChild(o);
+        });
+      });
+
+      tripSelect.value = prevTrip;
+      dieselSelect.value = prevDiesel;
+      expSelect.value = prevExp;
+      filterSite.value = prevFilter;
+      hisabSite.value = prevHisab;
+    }
+
+    document.getElementById("trip-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const vehicleNo = document.getElementById("trip-vehicle-no").value;
+      const driver = document.getElementById("trip-driver").value;
+      const material = document.getElementById("trip-material").value;
+      const site = document.getElementById("trip-site").value;
+      if (!vehicleNo || !driver || !material || !site) {
+        showToast(currentLang === "hi" ? "सभी विकल्प चुनें" : "Please select all fields");
+        return;
+      }
+      const entry = {
+        date: document.getElementById("trip-date").value,
+        site,
+        vehicleNo,
+        driver,
+        material,
+        qty: document.getElementById("trip-qty").value
+      };
+      await push(ref(db, "trips"), entry);
+      document.getElementById("trip-form").reset();
+      document.getElementById("trip-date").value = todayStr;
+      document.getElementById("trip-vehicle-no").dispatchEvent(new Event("change"));
+      showToast(currentLang === "hi" ? "ट्रिप स्लिप सेव हो गई" : "Trip slip saved");
+      showMenuHome();
+    });
+
+    document.getElementById("diesel-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const vehicleNo = document.getElementById("diesel-vehicle-no").value;
+      const driver = document.getElementById("diesel-driver").value;
+      const site = document.getElementById("diesel-site").value;
+      if (!vehicleNo || !driver || !site) {
+        showToast(currentLang === "hi" ? "सभी विकल्प चुनें" : "Please select all fields");
+        return;
+      }
+      const entry = {
+        date: document.getElementById("diesel-date").value,
+        site,
+        vehicleNo,
+        driver,
+        liters: document.getElementById("diesel-liters").value,
+        amount: document.getElementById("diesel-amount").value
+      };
+      await push(ref(db, "diesel"), entry);
+      document.getElementById("diesel-form").reset();
+      document.getElementById("diesel-date").value = todayStr;
+      document.getElementById("diesel-vehicle-no").dispatchEvent(new Event("change"));
+      showToast(currentLang === "hi" ? "डीजल स्लिप सेव हो गई" : "Diesel slip saved");
+      showMenuHome();
+    });
+
+    document.getElementById("expense-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const site = document.getElementById("exp-site").value;
+      const detail = document.getElementById("exp-detail").value.trim();
+      const amount = document.getElementById("exp-amount").value;
+      if (!site || !detail || !amount) {
+        showToast(currentLang === "hi" ? "सभी जानकारी भरें" : "Please fill all fields");
+        return;
+      }
+      const entry = {
+        date: document.getElementById("exp-date").value,
+        site,
+        vehicleNo: document.getElementById("exp-vehicle").value,
+        detail,
+        amount
+      };
+      await push(ref(db, "expenses"), entry);
+      document.getElementById("expense-form").reset();
+      document.getElementById("exp-date").value = todayStr;
+      showToast(currentLang === "hi" ? "दैनिक खर्चा सेव हो गया" : "Expense saved");
+      showMenuHome();
+    });
+
+    function getSourceByType(type) {
+      if (type === "trips") return tripsData;
+      if (type === "diesel") return dieselData;
+      return expensesData;
+    }
+
+    function renderRowsIntoTable(type, rows, theadEl, tbodyEl, allowDelete) {
+      tbodyEl.innerHTML = "";
+      const isHi = currentLang === "hi";
+      if (type === "trips") {
+        theadEl.innerHTML = `<tr><th>#</th><th>${isHi ? "तारीख" : "Date"}</th><th>${isHi ? "साइट" : "Site"}</th><th>${isHi ? "गाड़ी नं." : "Vehicle No."}</th><th>${isHi ? "ड्राइवर" : "Driver"}</th><th>${isHi ? "सामग्री" : "Material"}</th><th>${isHi ? "मात्रा" : "Qty"}</th>${allowDelete ? `<th>${isHi ? "हटाएं" : "Action"}</th>` : ""}</tr>`;
+        if (rows.length === 0) {
+          tbodyEl.innerHTML = `<tr class="empty-row"><td colspan="${allowDelete ? 8 : 7}">${i18n[currentLang].noRecords}</td></tr>`;
+          return;
+        }
+        rows.forEach(([id, r], idx) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${idx + 1}</td><td>${r.date}</td><td>${r.site}</td><td>${r.vehicleNo}</td><td>${r.driver}</td><td>${r.material}</td><td>${r.qty}</td>${allowDelete ? `<td><button class="btn btn-danger">${isHi ? "हटाएं" : "Delete"}</button></td>` : ""}`;
+          if (allowDelete) {
+            tr.querySelector("button").addEventListener("click", async () => {
+              await remove(ref(db, `trips/${id}`));
+              showToast(isHi ? "रिकॉर्ड हट गया" : "Record deleted");
+            });
+          }
+          tbodyEl.appendChild(tr);
+        });
+      } else if (type === "diesel") {
+        theadEl.innerHTML = `<tr><th>#</th><th>${isHi ? "तारीख" : "Date"}</th><th>${isHi ? "साइट" : "Site"}</th><th>${isHi ? "गाड़ी नं." : "Vehicle No."}</th><th>${isHi ? "ड्राइवर" : "Driver"}</th><th>${isHi ? "लीटर" : "Liters"}</th><th>${isHi ? "राशि (₹)" : "Amount (₹)"}</th>${allowDelete ? `<th>${isHi ? "हटाएं" : "Action"}</th>` : ""}</tr>`;
+        if (rows.length === 0) {
+          tbodyEl.innerHTML = `<tr class="empty-row"><td colspan="${allowDelete ? 8 : 7}">${i18n[currentLang].noRecords}</td></tr>`;
+          return;
+        }
+        rows.forEach(([id, r], idx) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${idx + 1}</td><td>${r.date}</td><td>${r.site}</td><td>${r.vehicleNo}</td><td>${r.driver}</td><td>${r.liters}</td><td>₹${r.amount}</td>${allowDelete ? `<td><button class="btn btn-danger">${isHi ? "हटाएं" : "Delete"}</button></td>` : ""}`;
+          if (allowDelete) {
+            tr.querySelector("button").addEventListener("click", async () => {
+              await remove(ref(db, `diesel/${id}`));
+              showToast(isHi ? "रिकॉर्ड हट गया" : "Record deleted");
+            });
+          }
+          tbodyEl.appendChild(tr);
+        });
+      } else {
+        theadEl.innerHTML = `<tr><th>#</th><th>${isHi ? "तारीख" : "Date"}</th><th>${isHi ? "साइट" : "Site"}</th><th>${isHi ? "गाड़ी नं." : "Vehicle No."}</th><th>${isHi ? "विवरण" : "Detail"}</th><th>${isHi ? "राशि (₹)" : "Amount (₹)"}</th>${allowDelete ? `<th>${isHi ? "हटाएं" : "Action"}</th>` : ""}</tr>`;
+        if (rows.length === 0) {
+          tbodyEl.innerHTML = `<tr class="empty-row"><td colspan="${allowDelete ? 7 : 6}">${i18n[currentLang].noRecords}</td></tr>`;
+          return;
+        }
+        rows.forEach(([id, r], idx) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td>${idx + 1}</td><td>${r.date}</td><td>${r.site}</td><td>${r.vehicleNo || "General"}</td><td>${r.detail}</td><td>₹${r.amount}</td>${allowDelete ? `<td><button class="btn btn-danger">${isHi ? "हटाएं" : "Delete"}</button></td>` : ""}`;
+          if (allowDelete) {
+            tr.querySelector("button").addEventListener("click", async () => {
+              await remove(ref(db, `expenses/${id}`));
+              showToast(isHi ? "खर्चा हट गया" : "Expense deleted");
+            });
+          }
+          tbodyEl.appendChild(tr);
+        });
+      }
+    }
+
+    function renderHomeTable() {
+      const rows = Object.entries(getSourceByType(homeListType)).reverse();
+      renderRowsIntoTable(
+        homeListType,
+        rows,
+        document.getElementById("home-thead"),
+        document.getElementById("home-tbody"),
+        true
+      );
+    }
+
+    function renderSearchTable() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const rows = Object.entries(getSourceByType(searchType)).filter(([, r]) => {
+        if (!q) return true;
+        return [r.date, r.site, r.vehicleNo, r.driver, r.material, r.detail]
+          .filter(Boolean)
+          .some(v => String(v).toLowerCase().includes(q));
+      }).reverse();
+      renderRowsIntoTable(
+        searchType,
+        rows,
+        document.getElementById("search-thead"),
+        document.getElementById("search-tbody"),
+        true
+      );
+    }
+
+    function renderFilterTable() {
+      const siteF = document.getElementById("f-site").value;
+      const vehF = document.getElementById("f-vehicle").value;
+      const drvF = document.getElementById("f-driver").value;
+      const dateF = document.getElementById("f-date").value;
+
+      const rows = Object.entries(getSourceByType(filterType)).filter(([, r]) => {
+        if (siteF && r.site !== siteF) return false;
+        if (vehF && r.vehicleNo !== vehF) return false;
+        if (filterType !== "expenses" && drvF && r.driver !== drvF) return false;
+        if (dateF && r.date !== dateF) return false;
+        return true;
+      }).reverse();
+
+      renderRowsIntoTable(
+        filterType,
+        rows,
+        document.getElementById("filter-thead"),
+        document.getElementById("filter-tbody"),
+        true
+      );
+    }
+
+    function getHisabRows() {
+      const siteF = document.getElementById("h-site").value;
+      const vehF = document.getElementById("h-vehicle").value;
+      const fromF = document.getElementById("h-from").value;
+      const toF = document.getElementById("h-to").value;
+
+      return Object.entries(getSourceByType(hisabType)).filter(([, r]) => {
+        if (siteF && r.site !== siteF) return false;
+        if (vehF && r.vehicleNo !== vehF) return false;
+        if (fromF && r.date < fromF) return false;
+        if (toF && r.date > toF) return false;
+        return true;
+      }).reverse();
+    }
+
+    function renderHisab() {
+      const rows = getHisabRows();
+      const statsEl = document.getElementById("hisab-stats");
+      const isHi = currentLang === "hi";
+
+      if (hisabType === "trips") {
+        const totalQty = rows.reduce((s, [, r]) => s + (parseFloat(r.qty) || 0), 0);
+        statsEl.innerHTML = `
+          <div class="stat-box"><div class="stat-label">${isHi ? "कुल एंट्री" : "Total Entries"}</div><div class="stat-val">${rows.length}</div></div>
+          <div class="stat-box"><div class="stat-label">${isHi ? "कुल मात्रा / ट्रिप" : "Total Trips / Qty"}</div><div class="stat-val">${totalQty.toFixed(2)}</div></div>
+        `;
+      } else if (hisabType === "diesel") {
+        const totalLiters = rows.reduce((s, [, r]) => s + (parseFloat(r.liters) || 0), 0);
+        const totalAmt = rows.reduce((s, [, r]) => s + (parseFloat(r.amount) || 0), 0);
+        statsEl.innerHTML = `
+          <div class="stat-box"><div class="stat-label">${isHi ? "कुल एंट्री" : "Total Entries"}</div><div class="stat-val">${rows.length}</div></div>
+          <div class="stat-box"><div class="stat-label">${isHi ? "कुल लीटर" : "Total Liters"}</div><div class="stat-val">${totalLiters.toFixed(2)} L</div></div>
+          <div class="stat-box"><div class="stat-label">${isHi ? "कुल राशि" : "Total Amount"}</div><div class="stat-val">₹${totalAmt.toFixed(2)}</div></div>
+        `;
+      } else {
+        const totalAmt = rows.reduce((s, [, r]) => s + (parseFloat(r.amount) || 0), 0);
+        statsEl.innerHTML = `
+          <div class="stat-box"><div class="stat-label">${isHi ? "कुल एंट्री" : "Total Entries"}</div><div class="stat-val">${rows.length}</div></div>
+          <div class="stat-box"><div class="stat-label">${isHi ? "कुल दैनिक खर्चा" : "Total Daily Expense"}</div><div class="stat-val">₹${totalAmt.toFixed(2)}</div></div>
+        `;
+      }
+
+      renderRowsIntoTable(
+        hisabType,
+        rows,
+        document.getElementById("hisab-thead"),
+        document.getElementById("hisab-tbody"),
+        false
+      );
+    }
+
+    function renderAllTables() {
+      renderHomeTable();
+      renderSearchTable();
+      renderFilterTable();
+      renderHisab();
+    }
+
+    document.getElementById("search-input").addEventListener("input", renderSearchTable);
+    ["f-site", "f-vehicle", "f-driver", "f-date"].forEach(id => {
+      document.getElementById(id).addEventListener("change", renderFilterTable);
+    });
+    ["h-site", "h-vehicle", "h-from", "h-to"].forEach(id => {
+      document.getElementById(id).addEventListener("change", renderHisab);
+    });
+
+    document.getElementById("hisab-pdf-btn").addEventListener("click", () => {
+      const rows = getHisabRows();
+      if (rows.length === 0) {
+        showToast(currentLang === "hi" ? "PDF डाउनलोड करने के लिए कोई डेटा नहीं है" : "No records available to download PDF");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "landscape" });
+
+      doc.setFontSize(16);
+      doc.text("Neelkanth Construction", 14, 16);
+      doc.setFontSize(11);
+
+      if (hisabType === "trips") {
+        doc.text(`Trips Hisab Report - ${todayStr}`, 14, 23);
+        const body = rows.map(([, r], i) => [
+          i + 1, r.date, r.site, r.vehicleNo, r.driver, r.material, r.qty
+        ]);
+        doc.autoTable({
+          startY: 28,
+          head: [["#", "Date", "Site", "Vehicle No.", "Driver", "Material", "Qty"]],
+          body,
+          theme: "grid",
+          headStyles: { fillColor: [29, 29, 31] }
+        });
+        doc.save(`Neelkanth_Trips_Hisab_${todayStr}.pdf`);
+      } else if (hisabType === "diesel") {
+        doc.text(`Diesel Hisab Report - ${todayStr}`, 14, 23);
+        const body = rows.map(([, r], i) => [
+          i + 1, r.date, r.site, r.vehicleNo, r.driver, r.liters, `Rs. ${r.amount}`
+        ]);
+        doc.autoTable({
+          startY: 28,
+          head: [["#", "Date", "Site", "Vehicle No.", "Driver", "Liters", "Amount"]],
+          body,
+          theme: "grid",
+          headStyles: { fillColor: [29, 29, 31] }
+        });
+        doc.save(`Neelkanth_Diesel_Hisab_${todayStr}.pdf`);
+      } else {
+        doc.text(`Daily Expense Hisab Report - ${todayStr}`, 14, 23);
+        const body = rows.map(([, r], i) => [
+          i + 1, r.date, r.site, r.vehicleNo || "General", r.detail, `Rs. ${r.amount}`
+        ]);
+        doc.autoTable({
+          startY: 28,
+          head: [["#", "Date", "Site", "Vehicle No.", "Detail", "Amount"]],
+          body,
+          theme: "grid",
+          headStyles: { fillColor: [29, 29, 31] }
+        });
+        doc.save(`Neelkanth_Expenses_Hisab_${todayStr}.pdf`);
+      }
+      showToast(currentLang === "hi" ? "PDF डाउनलोड हो गया" : "PDF downloaded");
+    });
+
+    applyLanguage();
+  </script>
+</body>
+</html>
