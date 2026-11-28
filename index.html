@@ -6,7 +6,7 @@
   <title>Neelkanth Construction</title>
   <link rel="icon" type="image/png" href="Logo.png">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -356,6 +356,20 @@
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.08);
     }
 
+    .btn-edit {
+      background: rgba(26, 115, 232, 0.12);
+      color: var(--blue);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .btn-edit:hover {
+      background: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 6px 14px rgba(26, 115, 232, 0.28);
+    }
+
     .btn-danger {
       background: rgba(229, 57, 53, 0.1);
       color: var(--danger);
@@ -368,6 +382,12 @@
       background: var(--danger);
       color: #ffffff;
       box-shadow: 0 6px 14px rgba(229, 57, 53, 0.3);
+    }
+
+    .action-btns {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .btn-full {
@@ -624,7 +644,57 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
+      margin-bottom: 14px;
+      align-items: end;
+    }
+
+    .filter-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .filter-field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      padding-left: 2px;
+    }
+
+    .bulk-edit-box {
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 14px;
       margin-bottom: 16px;
+    }
+
+    .bulk-edit-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bulk-count-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--blue);
+      background: var(--primary-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .bulk-edit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
     }
 
     .stats-grid {
@@ -783,7 +853,9 @@
 
     .modal-box {
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
       background: #ffffff;
       border-radius: 20px;
       padding: 22px;
@@ -813,7 +885,63 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    @media (max-width: 600px) {
+    #pdf-render-stage {
+      position: fixed;
+      left: -99999px;
+      top: 0;
+      width: 1040px;
+      background: #ffffff;
+      padding: 20px;
+      z-index: -1;
+    }
+
+    .pdf-excel-table {
+      width: 100%;
+      border-collapse: collapse;
+      border: 2px solid #000000;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    .pdf-excel-table th,
+    .pdf-excel-table td {
+      border: 1.5px solid #000000;
+      text-align: center;
+      vertical-align: middle;
+      padding: 8px 10px;
+      color: #000000;
+      font-size: 15px;
+    }
+
+    .pdf-row-shri td {
+      background: #ffc000;
+      font-size: 24px;
+      font-weight: 700;
+      padding: 8px 10px;
+    }
+
+    .pdf-row-title td {
+      background: #ffc000;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      padding: 8px 10px;
+    }
+
+    .pdf-row-head th {
+      background: #ed7d31;
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 9px 10px;
+    }
+
+    .pdf-row-total td {
+      background: #fff2cc;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    @media (max-width: 640px) {
       .top-brand-bar {
         padding: 8px 12px;
       }
@@ -827,6 +955,9 @@
       .action-row {
         grid-template-columns: 1fr;
         max-width: 360px;
+      }
+      .bulk-edit-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -1112,23 +1243,53 @@
           </div>
 
           <div class="filter-grid">
-            <select id="f-site"><option value="">सभी साइट</option></select>
-            <select id="f-vehicle">
-              <option value="">सभी गाड़ियां</option>
-              <option value="7673">7673</option>
-              <option value="1459">1459</option>
-              <option value="1873">1873</option>
-              <option value="Poclain">Poclain</option>
-              <option value="General">General</option>
-            </select>
-            <select id="f-driver">
-              <option value="">सभी ड्राइवर</option>
-              <option value="कलीम">कलीम</option>
-              <option value="नईम">नईम</option>
-              <option value="गोविंद">गोविंद</option>
-              <option value="Locked (Poclain)">Locked (Poclain)</option>
-            </select>
-            <input type="date" id="f-date">
+            <div class="filter-field">
+              <label for="f-site" data-i18n="siteLabel">साइट</label>
+              <select id="f-site"><option value="">सभी साइट</option></select>
+            </div>
+            <div class="filter-field">
+              <label for="f-vehicle" data-i18n="vehicleNoLabel">गाड़ी नंबर</label>
+              <select id="f-vehicle">
+                <option value="">सभी गाड़ियां</option>
+                <option value="7673">7673</option>
+                <option value="1459">1459</option>
+                <option value="1873">1873</option>
+                <option value="Poclain">Poclain</option>
+                <option value="General">General</option>
+              </select>
+            </div>
+            <div class="filter-field" id="f-driver-wrap">
+              <label for="f-driver" data-i18n="driverLabel">ड्राइवर</label>
+              <select id="f-driver">
+                <option value="">सभी ड्राइवर</option>
+                <option value="कलीम">कलीम</option>
+                <option value="नईम">नईम</option>
+                <option value="गोविंद">गोविंद</option>
+                <option value="Locked (Poclain)">Locked (Poclain)</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="f-date" data-i18n="dateLabel">तारीख</label>
+              <input type="date" id="f-date">
+            </div>
+          </div>
+
+          <div class="bulk-edit-box">
+            <div class="bulk-edit-title">
+              <span data-i18n="bulkTitle">एक साथ बदलें (फिल्टर की गई सभी पर्चियां)</span>
+              <span class="bulk-count-badge" id="bulk-count-badge">0 पर्चियां</span>
+            </div>
+            <div class="bulk-edit-grid">
+              <div class="filter-field">
+                <label for="bulk-field" data-i18n="bulkFieldLabel">क्या बदलना है</label>
+                <select id="bulk-field"></select>
+              </div>
+              <div class="filter-field">
+                <label for="bulk-value" data-i18n="bulkValueLabel">नया मान (Value)</label>
+                <div id="bulk-value-wrap"></div>
+              </div>
+              <button type="button" class="btn btn-blue" id="bulk-apply-btn" data-i18n="bulkApplyBtn">सब में लागू करें</button>
+            </div>
           </div>
 
           <div class="excel-wrap">
@@ -1152,17 +1313,29 @@
           </div>
 
           <div class="filter-grid">
-            <select id="h-site"><option value="">सभी साइट</option></select>
-            <select id="h-vehicle">
-              <option value="">सभी गाड़ियां</option>
-              <option value="7673">7673</option>
-              <option value="1459">1459</option>
-              <option value="1873">1873</option>
-              <option value="Poclain">Poclain</option>
-              <option value="General">General</option>
-            </select>
-            <input type="date" id="h-from" title="From Date">
-            <input type="date" id="h-to" title="To Date">
+            <div class="filter-field">
+              <label for="h-site" data-i18n="siteLabel">साइट</label>
+              <select id="h-site"><option value="">सभी साइट</option></select>
+            </div>
+            <div class="filter-field">
+              <label for="h-vehicle" data-i18n="vehicleNoLabel">गाड़ी नंबर</label>
+              <select id="h-vehicle">
+                <option value="">सभी गाड़ियां</option>
+                <option value="7673">7673</option>
+                <option value="1459">1459</option>
+                <option value="1873">1873</option>
+                <option value="Poclain">Poclain</option>
+                <option value="General">General</option>
+              </select>
+            </div>
+            <div class="filter-field">
+              <label for="h-from" data-i18n="fromDateLabel">तारीख से</label>
+              <input type="date" id="h-from">
+            </div>
+            <div class="filter-field">
+              <label for="h-to" data-i18n="toDateLabel">तारीख तक</label>
+              <input type="date" id="h-to">
+            </div>
           </div>
 
           <div class="stats-grid" id="hisab-stats"></div>
@@ -1223,12 +1396,28 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="edit-modal">
+    <div class="modal-box">
+      <div class="card-header" style="margin-bottom: 14px;">
+        <div class="card-title" id="edit-modal-title" data-i18n="editSlipTitle">पर्ची एडिट करें</div>
+        <button type="button" class="btn btn-secondary" id="close-edit-modal-btn" style="padding: 6px 12px;">✕</button>
+      </div>
+      <form id="edit-form">
+        <div id="edit-form-fields"></div>
+        <div class="form-footer">
+          <button type="submit" class="btn btn-blue btn-full" data-i18n="updateSlip">अपडेट करें</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="pdf-render-stage"></div>
   <div class="toast" id="toast"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getDatabase, ref, push, remove, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getDatabase, ref, push, remove, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBT37h8WLlqIOrtKJ-S05TfD1lwEwIYHDQ",
@@ -1254,6 +1443,11 @@
     let searchType = "trips";
     let filterType = "trips";
     let hisabType = "trips";
+    let editingCtx = null;
+
+    const VEHICLES = ["7673", "1459", "1873", "Poclain"];
+    const DRIVERS = ["कलीम", "नईम", "गोविंद"];
+    const MATERIALS = ["मट्टी", "कोपरा", "पीली मिट्टी", "मुरम", "गिट्टी", "रेत"];
 
     const i18n = {
       hi: {
@@ -1271,8 +1465,12 @@
         newSlipTitle: "नई स्लिप (ट्रिप)",
         dieselSlipTitle: "नई डीजल स्लिप",
         expenseSlipTitle: "दैनिक खर्चा एंट्री",
+        editSlipTitle: "पर्ची एडिट करें",
+        updateSlip: "अपडेट करें",
         backHome: "वापस",
         dateLabel: "तारीख",
+        fromDateLabel: "तारीख से",
+        toDateLabel: "तारीख तक",
         vehicleNoLabel: "गाड़ी नंबर",
         vehicleOptionalLabel: "गाड़ी नंबर (वैकल्पिक)",
         generalOpt: "सामान्य / General",
@@ -1289,6 +1487,10 @@
         saveExpense: "खर्चा सेव करें",
         searchTitle: "सर्च करें",
         filterTitle: "फिल्टर रिकॉर्ड्स",
+        bulkTitle: "एक साथ बदलें (फिल्टर की गई सभी पर्चियां)",
+        bulkFieldLabel: "क्या बदलना है",
+        bulkValueLabel: "नया मान (Value)",
+        bulkApplyBtn: "सब में लागू करें",
         hisabTitle: "हिसाब और PDF",
         tripsHisab: "ट्रिप हिसाब",
         dieselHisab: "डीजल हिसाब",
@@ -1316,8 +1518,12 @@
         newSlipTitle: "New Slip (Trip)",
         dieselSlipTitle: "New Diesel Slip",
         expenseSlipTitle: "Daily Expense Entry",
+        editSlipTitle: "Edit Slip",
+        updateSlip: "Update Slip",
         backHome: "Back",
         dateLabel: "Date",
+        fromDateLabel: "From Date",
+        toDateLabel: "To Date",
         vehicleNoLabel: "Vehicle No.",
         vehicleOptionalLabel: "Vehicle No. (Optional)",
         generalOpt: "General",
@@ -1334,6 +1540,10 @@
         saveExpense: "Save Expense",
         searchTitle: "Search Records",
         filterTitle: "Filter Records",
+        bulkTitle: "Bulk Edit (All Filtered Slips)",
+        bulkFieldLabel: "Field to Change",
+        bulkValueLabel: "New Value",
+        bulkApplyBtn: "Apply to All",
         hisabTitle: "Hisab & PDF",
         tripsHisab: "Trips Hisab",
         dieselHisab: "Diesel Hisab",
@@ -1362,6 +1572,7 @@
         ? "चाय-नाश्ता, रिपेयर, ड्राइवर खर्चा..."
         : "Tea, repair, driver expense...";
       renderSites();
+      renderBulkFieldOptions();
       renderAllTables();
     }
 
@@ -1379,6 +1590,20 @@
     document.getElementById("trip-date").value = todayStr;
     document.getElementById("diesel-date").value = todayStr;
     document.getElementById("exp-date").value = todayStr;
+
+    function formatDisplayDate(isoDate) {
+      if (!isoDate || !isoDate.includes("-")) return isoDate || "";
+      const [y, m, d] = isoDate.split("-");
+      return `${d}-${m}-${y}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function showToast(msg) {
       const toast = document.getElementById("toast");
@@ -1466,6 +1691,201 @@
       if (e.target === siteModal) siteModal.classList.remove("show");
     });
 
+    const editModal = document.getElementById("edit-modal");
+    document.getElementById("close-edit-modal-btn").addEventListener("click", () => editModal.classList.remove("show"));
+    editModal.addEventListener("click", (e) => {
+      if (e.target === editModal) editModal.classList.remove("show");
+    });
+
+    function getSiteNames() {
+      return Object.values(sitesData).map(s => s.name).filter(Boolean);
+    }
+
+    function openEditModal(type, id, record) {
+      editingCtx = { type, id };
+      const isHi = currentLang === "hi";
+      const fieldsEl = document.getElementById("edit-form-fields");
+      const siteOptions = getSiteNames();
+      if (record.site && !siteOptions.includes(record.site)) siteOptions.unshift(record.site);
+
+      const siteOptsHtml = siteOptions.map(s => `<option value="${escapeHtml(s)}" ${s === record.site ? "selected" : ""}>${escapeHtml(s)}</option>`).join("");
+      const vehOptsHtml = VEHICLES.map(v => `<option value="${v}" ${v === record.vehicleNo ? "selected" : ""}>${v}</option>`).join("");
+      const drvOptsHtml = DRIVERS.map(d => `<option value="${d}" ${d === record.driver ? "selected" : ""}>${d}</option>`).join("");
+      const matOptsHtml = MATERIALS.map(m => `<option value="${m}" ${m === record.material ? "selected" : ""}>${m}</option>`).join("");
+
+      if (type === "trips") {
+        fieldsEl.innerHTML = `
+          <div class="field"><label>${isHi ? "तारीख" : "Date"}</label><input type="date" id="ed-date" value="${escapeHtml(record.date)}" required></div>
+          <div class="field"><label>${isHi ? "गाड़ी नंबर" : "Vehicle No."}</label><select id="ed-vehicle" required>${vehOptsHtml}</select></div>
+          <div class="field"><label>${isHi ? "ड्राइवर" : "Driver"}</label><select id="ed-driver" required>${drvOptsHtml}</select></div>
+          <div class="field"><label>${isHi ? "सामग्री" : "Material"}</label><select id="ed-material" required>${matOptsHtml}</select></div>
+          <div class="field"><label>${isHi ? "साइट" : "Site"}</label><select id="ed-site" required>${siteOptsHtml}</select></div>
+          <div class="field"><label>${isHi ? "मात्रा / ट्रिप" : "Trips / Qty"}</label><input type="number" step="0.01" id="ed-qty" value="${escapeHtml(record.qty)}" required></div>
+        `;
+        setupPoclainLock("ed-vehicle", "ed-driver");
+      } else if (type === "diesel") {
+        fieldsEl.innerHTML = `
+          <div class="field"><label>${isHi ? "तारीख" : "Date"}</label><input type="date" id="ed-date" value="${escapeHtml(record.date)}" required></div>
+          <div class="field"><label>${isHi ? "गाड़ी नंबर" : "Vehicle No."}</label><select id="ed-vehicle" required>${vehOptsHtml}</select></div>
+          <div class="field"><label>${isHi ? "ड्राइवर" : "Driver"}</label><select id="ed-driver" required>${drvOptsHtml}</select></div>
+          <div class="field"><label>${isHi ? "साइट" : "Site"}</label><select id="ed-site" required>${siteOptsHtml}</select></div>
+          <div class="field"><label>${isHi ? "लीटर" : "Liters"}</label><input type="number" step="0.01" id="ed-liters" value="${escapeHtml(record.liters)}" required></div>
+          <div class="field"><label>${isHi ? "राशि (₹)" : "Amount (₹)"}</label><input type="number" step="0.01" id="ed-amount" value="${escapeHtml(record.amount)}" required></div>
+        `;
+        setupPoclainLock("ed-vehicle", "ed-driver");
+      } else {
+        const expVehHtml = `<option value="General" ${(record.vehicleNo || "General") === "General" ? "selected" : ""}>${isHi ? "सामान्य / General" : "General"}</option>` + vehOptsHtml;
+        fieldsEl.innerHTML = `
+          <div class="field"><label>${isHi ? "तारीख" : "Date"}</label><input type="date" id="ed-date" value="${escapeHtml(record.date)}" required></div>
+          <div class="field"><label>${isHi ? "साइट" : "Site"}</label><select id="ed-site" required>${siteOptsHtml}</select></div>
+          <div class="field"><label>${isHi ? "गाड़ी नंबर" : "Vehicle No."}</label><select id="ed-vehicle">${expVehHtml}</select></div>
+          <div class="field"><label>${isHi ? "खर्चे का विवरण" : "Expense Detail"}</label><input type="text" id="ed-detail" value="${escapeHtml(record.detail)}" required></div>
+          <div class="field"><label>${isHi ? "राशि (₹)" : "Amount (₹)"}</label><input type="number" step="0.01" id="ed-amount" value="${escapeHtml(record.amount)}" required></div>
+        `;
+      }
+
+      editModal.classList.add("show");
+    }
+
+    document.getElementById("edit-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!editingCtx) return;
+      const { type, id } = editingCtx;
+      let payload = {};
+
+      if (type === "trips") {
+        payload = {
+          date: document.getElementById("ed-date").value,
+          vehicleNo: document.getElementById("ed-vehicle").value,
+          driver: document.getElementById("ed-driver").value,
+          material: document.getElementById("ed-material").value,
+          site: document.getElementById("ed-site").value,
+          qty: document.getElementById("ed-qty").value
+        };
+      } else if (type === "diesel") {
+        payload = {
+          date: document.getElementById("ed-date").value,
+          vehicleNo: document.getElementById("ed-vehicle").value,
+          driver: document.getElementById("ed-driver").value,
+          site: document.getElementById("ed-site").value,
+          liters: document.getElementById("ed-liters").value,
+          amount: document.getElementById("ed-amount").value
+        };
+      } else {
+        payload = {
+          date: document.getElementById("ed-date").value,
+          site: document.getElementById("ed-site").value,
+          vehicleNo: document.getElementById("ed-vehicle").value,
+          detail: document.getElementById("ed-detail").value.trim(),
+          amount: document.getElementById("ed-amount").value
+        };
+      }
+
+      await update(ref(db, `${type}/${id}`), payload);
+      editModal.classList.remove("show");
+      editingCtx = null;
+      showToast(currentLang === "hi" ? "पर्ची अपडेट हो गई" : "Slip updated");
+    });
+
+    function renderBulkFieldOptions() {
+      const sel = document.getElementById("bulk-field");
+      const isHi = currentLang === "hi";
+      const prev = sel.value;
+      let opts = [];
+      if (filterType === "trips") {
+        opts = [
+          { v: "qty", l: isHi ? "मात्रा / फिट (Qty)" : "Qty / Fit" },
+          { v: "site", l: isHi ? "साइट" : "Site" },
+          { v: "vehicleNo", l: isHi ? "गाड़ी नंबर" : "Vehicle No." },
+          { v: "driver", l: isHi ? "ड्राइवर" : "Driver" },
+          { v: "material", l: isHi ? "सामग्री" : "Material" },
+          { v: "date", l: isHi ? "तारीख" : "Date" }
+        ];
+      } else if (filterType === "diesel") {
+        opts = [
+          { v: "liters", l: isHi ? "लीटर" : "Liters" },
+          { v: "amount", l: isHi ? "राशि (₹)" : "Amount (₹)" },
+          { v: "site", l: isHi ? "साइट" : "Site" },
+          { v: "vehicleNo", l: isHi ? "गाड़ी नंबर" : "Vehicle No." },
+          { v: "driver", l: isHi ? "ड्राइवर" : "Driver" },
+          { v: "date", l: isHi ? "तारीख" : "Date" }
+        ];
+      } else {
+        opts = [
+          { v: "amount", l: isHi ? "राशि (₹)" : "Amount (₹)" },
+          { v: "site", l: isHi ? "साइट" : "Site" },
+          { v: "vehicleNo", l: isHi ? "गाड़ी नंबर" : "Vehicle No." },
+          { v: "detail", l: isHi ? "विवरण" : "Detail" },
+          { v: "date", l: isHi ? "तारीख" : "Date" }
+        ];
+      }
+
+      sel.innerHTML = opts.map(o => `<option value="${o.v}">${o.l}</option>`).join("");
+      if (opts.some(o => o.v === prev)) sel.value = prev;
+      renderBulkValueInput();
+    }
+
+    function renderBulkValueInput() {
+      const field = document.getElementById("bulk-field").value;
+      const wrap = document.getElementById("bulk-value-wrap");
+      const isHi = currentLang === "hi";
+      const chooseTxt = i18n[currentLang].chooseOpt;
+
+      if (field === "site") {
+        const sites = getSiteNames();
+        wrap.innerHTML = `<select id="bulk-value"><option value="">${chooseTxt}</option>${sites.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("")}</select>`;
+      } else if (field === "vehicleNo") {
+        const list = filterType === "expenses" ? ["General", ...VEHICLES] : VEHICLES;
+        wrap.innerHTML = `<select id="bulk-value"><option value="">${chooseTxt}</option>${list.map(v => `<option value="${v}">${v}</option>`).join("")}</select>`;
+      } else if (field === "driver") {
+        wrap.innerHTML = `<select id="bulk-value"><option value="">${chooseTxt}</option>${DRIVERS.map(d => `<option value="${d}">${d}</option>`).join("")}</select>`;
+      } else if (field === "material") {
+        wrap.innerHTML = `<select id="bulk-value"><option value="">${chooseTxt}</option>${MATERIALS.map(m => `<option value="${m}">${m}</option>`).join("")}</select>`;
+      } else if (field === "date") {
+        wrap.innerHTML = `<input type="date" id="bulk-value" value="${todayStr}">`;
+      } else if (field === "detail") {
+        wrap.innerHTML = `<input type="text" id="bulk-value" placeholder="${isHi ? "नया विवरण लिखें..." : "Enter new detail..."}">`;
+      } else {
+        wrap.innerHTML = `<input type="number" step="0.01" id="bulk-value" placeholder="${isHi ? "नया नंबर डालें..." : "Enter value..."}">`;
+      }
+    }
+
+    document.getElementById("bulk-field").addEventListener("change", renderBulkValueInput);
+
+    document.getElementById("bulk-apply-btn").addEventListener("click", async () => {
+      const rows = getFilteredRows();
+      const isHi = currentLang === "hi";
+      if (rows.length === 0) {
+        showToast(isHi ? "कोई फिल्टर की हुई पर्ची नहीं है" : "No filtered slips to update");
+        return;
+      }
+      const field = document.getElementById("bulk-field").value;
+      const valEl = document.getElementById("bulk-value");
+      const newVal = valEl ? valEl.value.trim() : "";
+      if (!newVal) {
+        showToast(isHi ? "कृपया नया मान (Value) डालें" : "Please enter or select a new value");
+        return;
+      }
+
+      const ok = confirm(
+        isHi
+          ? `क्या आप फिल्टर की गई सभी ${rows.length} पर्चियों को एक साथ अपडेट करना चाहते हैं?`
+          : `Update all ${rows.length} filtered slips at once?`
+      );
+      if (!ok) return;
+
+      const updates = {};
+      rows.forEach(([id]) => {
+        updates[`${filterType}/${id}/${field}`] = newVal;
+        if (field === "vehicleNo" && newVal === "Poclain" && filterType !== "expenses") {
+          updates[`${filterType}/${id}/driver`] = "Locked (Poclain)";
+        }
+      });
+
+      await update(ref(db), updates);
+      showToast(isHi ? `${rows.length} पर्चियां एक साथ अपडेट हो गईं` : `${rows.length} slips updated`);
+    });
+
     document.querySelectorAll(".nav-item").forEach(btn => {
       btn.addEventListener("click", () => {
         const page = btn.dataset.page;
@@ -1478,7 +1898,10 @@
           renderSearchTable();
           setTimeout(() => document.getElementById("search-input").focus(), 100);
         }
-        if (page === "filter") renderFilterTable();
+        if (page === "filter") {
+          renderBulkFieldOptions();
+          renderFilterTable();
+        }
         if (page === "hisab") renderHisab();
       });
     });
@@ -1506,7 +1929,8 @@
         document.querySelectorAll("[data-filter-type]").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         filterType = btn.dataset.filterType;
-        document.getElementById("f-driver").style.display = filterType === "expenses" ? "none" : "block";
+        document.getElementById("f-driver-wrap").style.display = filterType === "expenses" ? "none" : "flex";
+        renderBulkFieldOptions();
         renderFilterTable();
       });
     });
@@ -1563,6 +1987,7 @@
       onValue(ref(db, "sites"), (snap) => {
         sitesData = snap.val() || {};
         renderSites();
+        renderBulkValueInput();
       });
 
       onValue(ref(db, "trips"), (snap) => {
@@ -1617,7 +2042,7 @@
       Object.entries(sitesData).forEach(([id, item]) => {
         const chip = document.createElement("div");
         chip.className = "chip";
-        chip.innerHTML = `<span>${item.name}</span><button title="Delete">&times;</button>`;
+        chip.innerHTML = `<span>${escapeHtml(item.name)}</span><button title="Delete">&times;</button>`;
         chip.querySelector("button").addEventListener("click", async () => {
           await remove(ref(db, `sites/${id}`));
           showToast(currentLang === "hi" ? "साइट हट गई" : "Site removed");
@@ -1719,20 +2144,25 @@
       return expensesData;
     }
 
-    function renderRowsIntoTable(type, rows, theadEl, tbodyEl, allowDelete) {
+    function renderRowsIntoTable(type, rows, theadEl, tbodyEl, allowActions) {
       tbodyEl.innerHTML = "";
       const isHi = currentLang === "hi";
+      const editTxt = isHi ? "एडिट" : "Edit";
+      const delTxt = isHi ? "हटाएं" : "Delete";
+      const actionHead = isHi ? "एक्शन" : "Action";
+
       if (type === "trips") {
-        theadEl.innerHTML = `<tr><th>#</th><th>${isHi ? "तारीख" : "Date"}</th><th>${isHi ? "साइट" : "Site"}</th><th>${isHi ? "गाड़ी नं." : "Vehicle No."}</th><th>${isHi ? "ड्राइवर" : "Driver"}</th><th>${isHi ? "सामग्री" : "Material"}</th><th>${isHi ? "मात्रा" : "Qty"}</th>${allowDelete ? `<th>${isHi ? "हटाएं" : "Action"}</th>` : ""}</tr>`;
+        theadEl.innerHTML = `<tr><th>#</th><th>${isHi ? "तारीख" : "Date"}</th><th>${isHi ? "साइट" : "Site"}</th><th>${isHi ? "गाड़ी नं." : "Vehicle No."}</th><th>${isHi ? "ड्राइवर" : "Driver"}</th><th>${isHi ? "सामग्री" : "Material"}</th><th>${isHi ? "मात्रा" : "Qty"}</th>${allowActions ? `<th>${actionHead}</th>` : ""}</tr>`;
         if (rows.length === 0) {
-          tbodyEl.innerHTML = `<tr class="empty-row"><td colspan="${allowDelete ? 8 : 7}">${i18n[currentLang].noRecords}</td></tr>`;
+          tbodyEl.innerHTML = `<tr class="empty-row"><td colspan="${allowActions ? 8 : 7}">${i18n[currentLang].noRecords}</td></tr>`;
           return;
         }
         rows.forEach(([id, r], idx) => {
           const tr = document.createElement("tr");
-          tr.innerHTML = `<td>${idx + 1}</td><td>${r.date}</td><td>${r.site}</td><td>${r.vehicleNo}</td><td>${r.driver}</td><td>${r.material}</td><td>${r.qty}</td>${allowDelete ? `<td><button class="btn btn-danger">${isHi ? "हटाएं" : "Delete"}</button></td>` : ""}`;
-          if (allowDelete) {
-            tr.querySelector("button").addEventListener("click", async () => {
+          tr.innerHTML = `<td>${idx + 1}</td><td>${formatDisplayDate(r.date)}</td><td>${escapeHtml(r.site)}</td><td>${escapeHtml(r.vehicleNo)}</td><td>${escapeHtml(r.driver)}</td><td>${escapeHtml(r.material)}</td><td>${escapeHtml(r.qty)}</td>${allowActions ? `<td><div class="action-btns"><button class="btn btn-edit">${editTxt}</button><button class="btn btn-danger">${delTxt}</button></div></td>` : ""}`;
+          if (allowActions) {
+            tr.querySelector(".btn-edit").addEventListener("click", () => openEditModal("trips", id, r));
+            tr.querySelector(".btn-danger").addEventListener("click", async () => {
               await remove(ref(db, `trips/${id}`));
               showToast(isHi ? "रिकॉर्ड हट गया" : "Record deleted");
             });
@@ -1740,16 +2170,17 @@
           tbodyEl.appendChild(tr);
         });
       } else if (type === "diesel") {
-        theadEl.innerHTML = `<tr><th>#</th><th>${isHi ? "तारीख" : "Date"}</th><th>${isHi ? "साइट" : "Site"}</th><th>${isHi ? "गाड़ी नं." : "Vehicle No."}</th><th>${isHi ? "ड्राइवर" : "Driver"}</th><th>${isHi ? "लीटर" : "Liters"}</th><th>${isHi ? "राशि (₹)" : "Amount (₹)"}</th>${allowDelete ? `<th>${isHi ? "हटाएं" : "Action"}</th>` : ""}</tr>`;
+        theadEl.innerHTML = `<tr><th>#</th><th>${isHi ? "तारीख" : "Date"}</th><th>${isHi ? "साइट" : "Site"}</th><th>${isHi ? "गाड़ी नं." : "Vehicle No."}</th><th>${isHi ? "ड्राइवर" : "Driver"}</th><th>${isHi ? "लीटर" : "Liters"}</th><th>${isHi ? "राशि (₹)" : "Amount (₹)"}</th>${allowActions ? `<th>${actionHead}</th>` : ""}</tr>`;
         if (rows.length === 0) {
-          tbodyEl.innerHTML = `<tr class="empty-row"><td colspan="${allowDelete ? 8 : 7}">${i18n[currentLang].noRecords}</td></tr>`;
+          tbodyEl.innerHTML = `<tr class="empty-row"><td colspan="${allowActions ? 8 : 7}">${i18n[currentLang].noRecords}</td></tr>`;
           return;
         }
         rows.forEach(([id, r], idx) => {
           const tr = document.createElement("tr");
-          tr.innerHTML = `<td>${idx + 1}</td><td>${r.date}</td><td>${r.site}</td><td>${r.vehicleNo}</td><td>${r.driver}</td><td>${r.liters}</td><td>₹${r.amount}</td>${allowDelete ? `<td><button class="btn btn-danger">${isHi ? "हटाएं" : "Delete"}</button></td>` : ""}`;
-          if (allowDelete) {
-            tr.querySelector("button").addEventListener("click", async () => {
+          tr.innerHTML = `<td>${idx + 1}</td><td>${formatDisplayDate(r.date)}</td><td>${escapeHtml(r.site)}</td><td>${escapeHtml(r.vehicleNo)}</td><td>${escapeHtml(r.driver)}</td><td>${escapeHtml(r.liters)}</td><td>₹${escapeHtml(r.amount)}</td>${allowActions ? `<td><div class="action-btns"><button class="btn btn-edit">${editTxt}</button><button class="btn btn-danger">${delTxt}</button></div></td>` : ""}`;
+          if (allowActions) {
+            tr.querySelector(".btn-edit").addEventListener("click", () => openEditModal("diesel", id, r));
+            tr.querySelector(".btn-danger").addEventListener("click", async () => {
               await remove(ref(db, `diesel/${id}`));
               showToast(isHi ? "रिकॉर्ड हट गया" : "Record deleted");
             });
@@ -1757,16 +2188,17 @@
           tbodyEl.appendChild(tr);
         });
       } else {
-        theadEl.innerHTML = `<tr><th>#</th><th>${isHi ? "तारीख" : "Date"}</th><th>${isHi ? "साइट" : "Site"}</th><th>${isHi ? "गाड़ी नं." : "Vehicle No."}</th><th>${isHi ? "विवरण" : "Detail"}</th><th>${isHi ? "राशि (₹)" : "Amount (₹)"}</th>${allowDelete ? `<th>${isHi ? "हटाएं" : "Action"}</th>` : ""}</tr>`;
+        theadEl.innerHTML = `<tr><th>#</th><th>${isHi ? "तारीख" : "Date"}</th><th>${isHi ? "साइट" : "Site"}</th><th>${isHi ? "गाड़ी नं." : "Vehicle No."}</th><th>${isHi ? "विवरण" : "Detail"}</th><th>${isHi ? "राशि (₹)" : "Amount (₹)"}</th>${allowActions ? `<th>${actionHead}</th>` : ""}</tr>`;
         if (rows.length === 0) {
-          tbodyEl.innerHTML = `<tr class="empty-row"><td colspan="${allowDelete ? 7 : 6}">${i18n[currentLang].noRecords}</td></tr>`;
+          tbodyEl.innerHTML = `<tr class="empty-row"><td colspan="${allowActions ? 7 : 6}">${i18n[currentLang].noRecords}</td></tr>`;
           return;
         }
         rows.forEach(([id, r], idx) => {
           const tr = document.createElement("tr");
-          tr.innerHTML = `<td>${idx + 1}</td><td>${r.date}</td><td>${r.site}</td><td>${r.vehicleNo || "General"}</td><td>${r.detail}</td><td>₹${r.amount}</td>${allowDelete ? `<td><button class="btn btn-danger">${isHi ? "हटाएं" : "Delete"}</button></td>` : ""}`;
-          if (allowDelete) {
-            tr.querySelector("button").addEventListener("click", async () => {
+          tr.innerHTML = `<td>${idx + 1}</td><td>${formatDisplayDate(r.date)}</td><td>${escapeHtml(r.site)}</td><td>${escapeHtml(r.vehicleNo || "General")}</td><td>${escapeHtml(r.detail)}</td><td>₹${escapeHtml(r.amount)}</td>${allowActions ? `<td><div class="action-btns"><button class="btn btn-edit">${editTxt}</button><button class="btn btn-danger">${delTxt}</button></div></td>` : ""}`;
+          if (allowActions) {
+            tr.querySelector(".btn-edit").addEventListener("click", () => openEditModal("expenses", id, r));
+            tr.querySelector(".btn-danger").addEventListener("click", async () => {
               await remove(ref(db, `expenses/${id}`));
               showToast(isHi ? "खर्चा हट गया" : "Expense deleted");
             });
@@ -1791,7 +2223,7 @@
       const q = document.getElementById("search-input").value.trim().toLowerCase();
       const rows = Object.entries(getSourceByType(searchType)).filter(([, r]) => {
         if (!q) return true;
-        return [r.date, r.site, r.vehicleNo, r.driver, r.material, r.detail]
+        return [r.date, formatDisplayDate(r.date), r.site, r.vehicleNo, r.driver, r.material, r.detail]
           .filter(Boolean)
           .some(v => String(v).toLowerCase().includes(q));
       }).reverse();
@@ -1804,19 +2236,25 @@
       );
     }
 
-    function renderFilterTable() {
+    function getFilteredRows() {
       const siteF = document.getElementById("f-site").value;
       const vehF = document.getElementById("f-vehicle").value;
       const drvF = document.getElementById("f-driver").value;
       const dateF = document.getElementById("f-date").value;
 
-      const rows = Object.entries(getSourceByType(filterType)).filter(([, r]) => {
+      return Object.entries(getSourceByType(filterType)).filter(([, r]) => {
         if (siteF && r.site !== siteF) return false;
         if (vehF && r.vehicleNo !== vehF) return false;
         if (filterType !== "expenses" && drvF && r.driver !== drvF) return false;
         if (dateF && r.date !== dateF) return false;
         return true;
       }).reverse();
+    }
+
+    function renderFilterTable() {
+      const rows = getFilteredRows();
+      const badge = document.getElementById("bulk-count-badge");
+      badge.textContent = currentLang === "hi" ? `${rows.length} पर्चियां` : `${rows.length} slips`;
 
       renderRowsIntoTable(
         filterType,
@@ -1893,61 +2331,159 @@
       document.getElementById(id).addEventListener("change", renderHisab);
     });
 
-    document.getElementById("hisab-pdf-btn").addEventListener("click", () => {
+    document.getElementById("hisab-pdf-btn").addEventListener("click", async () => {
       const rows = getHisabRows();
       if (rows.length === 0) {
         showToast(currentLang === "hi" ? "PDF डाउनलोड करने के लिए कोई डेटा नहीं है" : "No records available to download PDF");
         return;
       }
 
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: "landscape" });
+      const btn = document.getElementById("hisab-pdf-btn");
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = currentLang === "hi" ? "PDF बन रही है..." : "Generating PDF...";
 
-      doc.setFontSize(16);
-      doc.text("Neelkanth Construction", 14, 16);
-      doc.setFontSize(11);
+      try {
+        const selectedSite = document.getElementById("h-site").value;
+        const uniqueSites = [...new Set(rows.map(([, r]) => r.site).filter(Boolean))];
+        const siteHeading = selectedSite
+          ? `${selectedSite} SITE`
+          : (uniqueSites.length === 1 ? `${uniqueSites[0]} SITE` : "ALL SITES");
 
-      if (hisabType === "trips") {
-        doc.text(`Trips Hisab Report - ${todayStr}`, 14, 23);
-        const body = rows.map(([, r], i) => [
-          i + 1, r.date, r.site, r.vehicleNo, r.driver, r.material, r.qty
-        ]);
-        doc.autoTable({
-          startY: 28,
-          head: [["#", "Date", "Site", "Vehicle No.", "Driver", "Material", "Qty"]],
-          body,
-          theme: "grid",
-          headStyles: { fillColor: [29, 29, 31] }
+        let typeLabel = "TRIPS DETAILS";
+        let headers = [];
+        let bodyHtml = "";
+        let totalRowHtml = "";
+
+        if (hisabType === "trips") {
+          typeLabel = "TRIPS DETAILS";
+          headers = ["SN", "DATE", "SITE", "VEHICLE NO", "DRIVER", "MATERIAL", "QUANTITY"];
+          let totalQty = 0;
+          bodyHtml = rows.map(([, r], i) => {
+            totalQty += parseFloat(r.qty) || 0;
+            return `<tr>
+              <td>${i + 1}</td>
+              <td>${formatDisplayDate(r.date)}</td>
+              <td>${escapeHtml(r.site)}</td>
+              <td>${escapeHtml(r.vehicleNo)}</td>
+              <td>${escapeHtml(r.driver)}</td>
+              <td>${escapeHtml(r.material)}</td>
+              <td>${escapeHtml(r.qty)}</td>
+            </tr>`;
+          }).join("");
+          totalRowHtml = `<tr class="pdf-row-total">
+            <td colspan="6">TOTAL</td>
+            <td>${totalQty.toFixed(2)}</td>
+          </tr>`;
+        } else if (hisabType === "diesel") {
+          typeLabel = "DIESEL DETAILS";
+          headers = ["SN", "DATE", "SITE", "VEHICLE NO", "DRIVER", "LITERS", "AMOUNT"];
+          let totalLiters = 0;
+          let totalAmt = 0;
+          bodyHtml = rows.map(([, r], i) => {
+            totalLiters += parseFloat(r.liters) || 0;
+            totalAmt += parseFloat(r.amount) || 0;
+            return `<tr>
+              <td>${i + 1}</td>
+              <td>${formatDisplayDate(r.date)}</td>
+              <td>${escapeHtml(r.site)}</td>
+              <td>${escapeHtml(r.vehicleNo)}</td>
+              <td>${escapeHtml(r.driver)}</td>
+              <td>${escapeHtml(r.liters)}</td>
+              <td>₹${escapeHtml(r.amount)}</td>
+            </tr>`;
+          }).join("");
+          totalRowHtml = `<tr class="pdf-row-total">
+            <td colspan="5">TOTAL</td>
+            <td>${totalLiters.toFixed(2)} L</td>
+            <td>₹${totalAmt.toFixed(2)}</td>
+          </tr>`;
+        } else {
+          typeLabel = "DAILY EXPENSE DETAILS";
+          headers = ["SN", "DATE", "SITE", "VEHICLE NO", "DETAIL", "AMOUNT"];
+          let totalAmt = 0;
+          bodyHtml = rows.map(([, r], i) => {
+            totalAmt += parseFloat(r.amount) || 0;
+            return `<tr>
+              <td>${i + 1}</td>
+              <td>${formatDisplayDate(r.date)}</td>
+              <td>${escapeHtml(r.site)}</td>
+              <td>${escapeHtml(r.vehicleNo || "General")}</td>
+              <td>${escapeHtml(r.detail)}</td>
+              <td>₹${escapeHtml(r.amount)}</td>
+            </tr>`;
+          }).join("");
+          totalRowHtml = `<tr class="pdf-row-total">
+            <td colspan="5">TOTAL</td>
+            <td>₹${totalAmt.toFixed(2)}</td>
+          </tr>`;
+        }
+
+        const colCount = headers.length;
+        const stage = document.getElementById("pdf-render-stage");
+        stage.innerHTML = `
+          <table class="pdf-excel-table">
+            <thead>
+              <tr class="pdf-row-shri"><td colspan="${colCount}">श्री</td></tr>
+              <tr class="pdf-row-title"><td colspan="${colCount}">${escapeHtml(siteHeading)} ${typeLabel}</td></tr>
+              <tr class="pdf-row-head">${headers.map(h => `<th>${h}</th>`).join("")}</tr>
+            </thead>
+            <tbody>
+              ${bodyHtml}
+              ${totalRowHtml}
+            </tbody>
+          </table>
+        `;
+
+        const canvas = await html2canvas(stage, {
+          scale: 2,
+          backgroundColor: "#ffffff",
+          useCORS: true
         });
-        doc.save(`Neelkanth_Trips_Hisab_${todayStr}.pdf`);
-      } else if (hisabType === "diesel") {
-        doc.text(`Diesel Hisab Report - ${todayStr}`, 14, 23);
-        const body = rows.map(([, r], i) => [
-          i + 1, r.date, r.site, r.vehicleNo, r.driver, r.liters, `Rs. ${r.amount}`
-        ]);
-        doc.autoTable({
-          startY: 28,
-          head: [["#", "Date", "Site", "Vehicle No.", "Driver", "Liters", "Amount"]],
-          body,
-          theme: "grid",
-          headStyles: { fillColor: [29, 29, 31] }
-        });
-        doc.save(`Neelkanth_Diesel_Hisab_${todayStr}.pdf`);
-      } else {
-        doc.text(`Daily Expense Hisab Report - ${todayStr}`, 14, 23);
-        const body = rows.map(([, r], i) => [
-          i + 1, r.date, r.site, r.vehicleNo || "General", r.detail, `Rs. ${r.amount}`
-        ]);
-        doc.autoTable({
-          startY: 28,
-          head: [["#", "Date", "Site", "Vehicle No.", "Detail", "Amount"]],
-          body,
-          theme: "grid",
-          headStyles: { fillColor: [29, 29, 31] }
-        });
-        doc.save(`Neelkanth_Expenses_Hisab_${todayStr}.pdf`);
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+        const pageW = doc.internal.pageSize.getWidth();
+        const pageH = doc.internal.pageSize.getHeight();
+        const margin = 8;
+        const usableW = pageW - margin * 2;
+        const usableH = pageH - margin * 2;
+
+        const pxPerMm = canvas.width / usableW;
+        const pageHeightPx = Math.floor(usableH * pxPerMm);
+
+        let renderedPx = 0;
+        let pageIndex = 0;
+
+        while (renderedPx < canvas.height) {
+          const sliceH = Math.min(pageHeightPx, canvas.height - renderedPx);
+          const sliceCanvas = document.createElement("canvas");
+          sliceCanvas.width = canvas.width;
+          sliceCanvas.height = sliceH;
+          const ctx = sliceCanvas.getContext("2d");
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+          ctx.drawImage(canvas, 0, renderedPx, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+
+          const imgData = sliceCanvas.toDataURL("image/png");
+          if (pageIndex > 0) doc.addPage();
+          const sliceHmm = sliceH / pxPerMm;
+          doc.addImage(imgData, "PNG", margin, margin, usableW, sliceHmm);
+
+          renderedPx += sliceH;
+          pageIndex++;
+        }
+
+        stage.innerHTML = "";
+        const safeName = (selectedSite || hisabType).replace(/\s+/g, "_");
+        doc.save(`Neelkanth_${safeName}_${hisabType}_${todayStr}.pdf`);
+        showToast(currentLang === "hi" ? "PDF डाउनलोड हो गया" : "PDF downloaded");
+      } catch (err) {
+        showToast(currentLang === "hi" ? "PDF बनाने में समस्या आई" : "Failed to generate PDF");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
       }
-      showToast(currentLang === "hi" ? "PDF डाउनलोड हो गया" : "PDF downloaded");
     });
 
     applyLanguage();
