@@ -159,6 +159,7 @@
       font-weight: 700;
       color: #c87d14;
       user-select: none;
+      white-space: nowrap;
     }
 
     #login-view {
@@ -388,6 +389,14 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+    }
+
+    .pdf-action-bar {
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .btn-full {
@@ -734,7 +743,7 @@
     table.excel-grid {
       width: 100%;
       border-collapse: collapse;
-      min-width: 620px;
+      min-width: 680px;
       font-size: 0.88rem;
     }
 
@@ -889,7 +898,7 @@
       position: fixed;
       left: -99999px;
       top: 0;
-      width: 1040px;
+      width: 1120px;
       background: #ffffff;
       padding: 20px;
       z-index: -1;
@@ -936,7 +945,7 @@
     }
 
     .pdf-row-total td {
-      background: #fff2cc;
+      background: #ffc000;
       font-weight: 700;
       font-size: 16px;
     }
@@ -965,7 +974,7 @@
 <body>
   <div id="welcome-screen">
     <img src="Logo.png" alt="Logo" class="welcome-logo" onerror="this.style.display='none'">
-    <div class="welcome-shri">श्री गणेशाय नमः</div>
+    <div class="welcome-shri">|| श्री गणेशाय नमः ||</div>
     <div class="welcome-sub">Neelkanth Construction</div>
   </div>
 
@@ -974,7 +983,7 @@
       <img src="Logo.png" alt="Logo" class="top-brand-logo" onerror="this.style.display='none'">
       <span class="top-brand-name">Neelkanth Construction</span>
     </div>
-    <div class="shri-center">श्री</div>
+    <div class="shri-center">|| श्री ||</div>
     <div></div>
   </div>
 
@@ -1036,7 +1045,7 @@
             <div class="card-header">
               <div class="card-title" data-i18n="recentSlips">हाल की पर्चियां</div>
               <div class="sub-tabs">
-                <button class="sub-tab-btn active" data-home-list="trips" data-i18n="tripsTab">ट्रिप</button>
+                <button class="sub-tab-btn active" data-home-list="trips" data-i18n="tripsTab">ट्रिप्स</button>
                 <button class="sub-tab-btn" data-home-list="diesel" data-i18n="dieselTab">डीजल</button>
                 <button class="sub-tab-btn" data-home-list="expenses" data-i18n="expenseTab">दैनिक खर्चा</button>
               </div>
@@ -1053,7 +1062,7 @@
         <div id="trip-form-view" class="slip-form-wrap" style="display: none;">
           <div class="card">
             <div class="card-header">
-              <div class="card-title" data-i18n="newSlipTitle">नई स्लिप (ट्रिप)</div>
+              <div class="card-title" data-i18n="newSlipTitle">नई स्लिप (ट्रिप्स)</div>
               <button type="button" class="btn btn-secondary" id="close-trip-form-btn" data-i18n="backHome">वापस</button>
             </div>
             <form id="trip-form">
@@ -1100,8 +1109,19 @@
                 </div>
               </div>
               <div class="field">
-                <label for="trip-qty" data-i18n="qtyLabel">मात्रा / ट्रिप</label>
-                <input type="number" step="0.01" id="trip-qty" placeholder="1" required>
+                <label for="trip-feet" data-i18n="feetLabel">फीट (मात्रा)</label>
+                <input type="number" step="0.01" id="trip-feet" placeholder="700" required>
+              </div>
+              <div class="field">
+                <label for="trip-qty" data-i18n="tripsLabel">ट्रिप्स</label>
+                <input type="number" step="0.01" id="trip-qty" placeholder="1" value="1" required>
+              </div>
+              <div class="field">
+                <label for="trip-rate" data-i18n="rateLabel">रेट (₹)</label>
+                <div class="site-input-row">
+                  <select id="trip-rate" required></select>
+                  <button type="button" class="btn btn-dark quick-add-rate-btn" style="padding: 11px 14px;">+</button>
+                </div>
               </div>
               <div class="form-footer">
                 <button type="submit" class="btn btn-green btn-full" data-i18n="saveSlip">स्लिप सेव करें</button>
@@ -1211,7 +1231,7 @@
           <div class="card-header">
             <div class="card-title" data-i18n="searchTitle">सर्च करें</div>
             <div class="sub-tabs">
-              <button class="sub-tab-btn active" data-search-type="trips" data-i18n="tripsTab">ट्रिप</button>
+              <button class="sub-tab-btn active" data-search-type="trips" data-i18n="tripsTab">ट्रिप्स</button>
               <button class="sub-tab-btn" data-search-type="diesel" data-i18n="dieselTab">डीजल</button>
               <button class="sub-tab-btn" data-search-type="expenses" data-i18n="expenseTab">दैनिक खर्चा</button>
             </div>
@@ -1236,7 +1256,7 @@
           <div class="card-header">
             <div class="card-title" data-i18n="filterTitle">फिल्टर रिकॉर्ड्स</div>
             <div class="sub-tabs">
-              <button class="sub-tab-btn active" data-filter-type="trips" data-i18n="tripsTab">ट्रिप</button>
+              <button class="sub-tab-btn active" data-filter-type="trips" data-i18n="tripsTab">ट्रिप्स</button>
               <button class="sub-tab-btn" data-filter-type="diesel" data-i18n="dieselTab">डीजल</button>
               <button class="sub-tab-btn" data-filter-type="expenses" data-i18n="expenseTab">दैनिक खर्चा</button>
             </div>
@@ -1306,7 +1326,7 @@
           <div class="card-header">
             <div class="card-title" data-i18n="hisabTitle">हिसाब और PDF</div>
             <div class="sub-tabs">
-              <button class="sub-tab-btn active" data-hisab-type="trips" data-i18n="tripsHisab">ट्रिप हिसाब</button>
+              <button class="sub-tab-btn active" data-hisab-type="trips" data-i18n="tripsHisab">ट्रिप्स हिसाब</button>
               <button class="sub-tab-btn" data-hisab-type="diesel" data-i18n="dieselHisab">डीजल हिसाब</button>
               <button class="sub-tab-btn" data-hisab-type="expenses" data-i18n="expenseHisab">खर्चा हिसाब</button>
             </div>
@@ -1340,8 +1360,9 @@
 
           <div class="stats-grid" id="hisab-stats"></div>
 
-          <div style="margin-bottom: 14px; display: flex; justify-content: flex-end;">
+          <div class="pdf-action-bar">
             <button class="btn btn-dark" id="hisab-pdf-btn" data-i18n="downloadPdf">हिसाब PDF डाउनलोड करें</button>
+            <button class="btn btn-green" id="hisab-share-btn" data-i18n="sharePdf">PDF शेयर करें</button>
           </div>
 
           <div class="excel-wrap">
@@ -1396,6 +1417,20 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="rate-modal">
+    <div class="modal-box">
+      <div class="card-header" style="margin-bottom: 12px;">
+        <div class="card-title" data-i18n="manageRates">रेट जोड़ें / मैनेज करें</div>
+        <button type="button" class="btn btn-secondary" id="close-rate-modal-btn" style="padding: 6px 12px;">✕</button>
+      </div>
+      <div class="site-input-row">
+        <input type="number" step="0.01" id="new-rate-input" placeholder="नया रेट (जैसे 3.25)...">
+        <button type="button" class="btn btn-dark" id="add-rate-btn" data-i18n="addBtn">जोड़ें</button>
+      </div>
+      <div class="site-chips" id="rate-chips"></div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="edit-modal">
     <div class="modal-box">
       <div class="card-header" style="margin-bottom: 14px;">
@@ -1436,6 +1471,7 @@
 
     let currentLang = "hi";
     let sitesData = {};
+    let ratesData = {};
     let tripsData = {};
     let dieselData = {};
     let expensesData = {};
@@ -1458,11 +1494,12 @@
         dieselSlip: "डीजल स्लिप",
         dailyExpense: "दैनिक खर्चा",
         manageSites: "साइट जोड़ें / मैनेज करें",
+        manageRates: "रेट जोड़ें / मैनेज करें",
         recentSlips: "हाल की पर्चियां",
-        tripsTab: "ट्रिप",
+        tripsTab: "ट्रिप्स",
         dieselTab: "डीजल",
         expenseTab: "दैनिक खर्चा",
-        newSlipTitle: "नई स्लिप (ट्रिप)",
+        newSlipTitle: "नई स्लिप (ट्रिप्स)",
         dieselSlipTitle: "नई डीजल स्लिप",
         expenseSlipTitle: "दैनिक खर्चा एंट्री",
         editSlipTitle: "पर्ची एडिट करें",
@@ -1477,7 +1514,9 @@
         driverLabel: "ड्राइवर",
         materialLabel: "सामग्री",
         siteLabel: "साइट",
-        qtyLabel: "मात्रा / ट्रिप",
+        feetLabel: "फीट (मात्रा)",
+        tripsLabel: "ट्रिप्स",
+        rateLabel: "रेट (₹)",
         litersLabel: "लीटर",
         amountLabel: "राशि (₹)",
         expenseDetailLabel: "खर्चे का विवरण",
@@ -1492,10 +1531,11 @@
         bulkValueLabel: "नया मान (Value)",
         bulkApplyBtn: "सब में लागू करें",
         hisabTitle: "हिसाब और PDF",
-        tripsHisab: "ट्रिप हिसाब",
+        tripsHisab: "ट्रिप्स हिसाब",
         dieselHisab: "डीजल हिसाब",
         expenseHisab: "खर्चा हिसाब",
         downloadPdf: "हिसाब PDF डाउनलोड करें",
+        sharePdf: "PDF शेयर करें",
         navMenu: "मेन मेन्यू",
         navSearch: "सर्च",
         navFilter: "फिल्टर",
@@ -1511,11 +1551,12 @@
         dieselSlip: "Diesel Slip",
         dailyExpense: "Daily Expense",
         manageSites: "Add / Manage Sites",
+        manageRates: "Add / Manage Rates",
         recentSlips: "Recent Slips",
         tripsTab: "Trips",
         dieselTab: "Diesel",
         expenseTab: "Expenses",
-        newSlipTitle: "New Slip (Trip)",
+        newSlipTitle: "New Slip (Trips)",
         dieselSlipTitle: "New Diesel Slip",
         expenseSlipTitle: "Daily Expense Entry",
         editSlipTitle: "Edit Slip",
@@ -1530,7 +1571,9 @@
         driverLabel: "Driver",
         materialLabel: "Material",
         siteLabel: "Site",
-        qtyLabel: "Trips / Qty",
+        feetLabel: "Feet (Quantity)",
+        tripsLabel: "Trips",
+        rateLabel: "Rate (₹)",
         litersLabel: "Liters",
         amountLabel: "Amount (₹)",
         expenseDetailLabel: "Expense Detail",
@@ -1549,6 +1592,7 @@
         dieselHisab: "Diesel Hisab",
         expenseHisab: "Expense Hisab",
         downloadPdf: "Download Hisab PDF",
+        sharePdf: "Share PDF",
         navMenu: "Main Menu",
         navSearch: "Search",
         navFilter: "Filter",
@@ -1557,6 +1601,18 @@
         noRecords: "No slips available."
       }
     };
+
+    function calcTripAmount(r) {
+      const feet = parseFloat(r.feet) || 0;
+      const trips = parseFloat(r.qty) || 0;
+      const rate = parseFloat(r.rate) || 0;
+      return rate * feet * trips;
+    }
+
+    function formatAmount(num) {
+      const val = Number(num) || 0;
+      return Number.isInteger(val) ? String(val) : val.toFixed(2);
+    }
 
     function applyLanguage() {
       const dict = i18n[currentLang];
@@ -1572,6 +1628,7 @@
         ? "चाय-नाश्ता, रिपेयर, ड्राइवर खर्चा..."
         : "Tea, repair, driver expense...";
       renderSites();
+      renderRates();
       renderBulkFieldOptions();
       renderAllTables();
     }
@@ -1691,6 +1748,15 @@
       if (e.target === siteModal) siteModal.classList.remove("show");
     });
 
+    const rateModal = document.getElementById("rate-modal");
+    document.querySelectorAll(".quick-add-rate-btn").forEach(b => {
+      b.addEventListener("click", () => rateModal.classList.add("show"));
+    });
+    document.getElementById("close-rate-modal-btn").addEventListener("click", () => rateModal.classList.remove("show"));
+    rateModal.addEventListener("click", (e) => {
+      if (e.target === rateModal) rateModal.classList.remove("show");
+    });
+
     const editModal = document.getElementById("edit-modal");
     document.getElementById("close-edit-modal-btn").addEventListener("click", () => editModal.classList.remove("show"));
     editModal.addEventListener("click", (e) => {
@@ -1701,6 +1767,10 @@
       return Object.values(sitesData).map(s => s.name).filter(Boolean);
     }
 
+    function getRateValues() {
+      return Object.values(ratesData).map(r => String(r.value)).filter(Boolean);
+    }
+
     function openEditModal(type, id, record) {
       editingCtx = { type, id };
       const isHi = currentLang === "hi";
@@ -1708,7 +1778,13 @@
       const siteOptions = getSiteNames();
       if (record.site && !siteOptions.includes(record.site)) siteOptions.unshift(record.site);
 
+      const rateOptions = getRateValues();
+      if (record.rate !== undefined && record.rate !== "" && !rateOptions.includes(String(record.rate))) {
+        rateOptions.unshift(String(record.rate));
+      }
+
       const siteOptsHtml = siteOptions.map(s => `<option value="${escapeHtml(s)}" ${s === record.site ? "selected" : ""}>${escapeHtml(s)}</option>`).join("");
+      const rateOptsHtml = `<option value="">${i18n[currentLang].chooseOpt}</option>` + rateOptions.map(rt => `<option value="${escapeHtml(rt)}" ${String(rt) === String(record.rate) ? "selected" : ""}>₹${escapeHtml(rt)}</option>`).join("");
       const vehOptsHtml = VEHICLES.map(v => `<option value="${v}" ${v === record.vehicleNo ? "selected" : ""}>${v}</option>`).join("");
       const drvOptsHtml = DRIVERS.map(d => `<option value="${d}" ${d === record.driver ? "selected" : ""}>${d}</option>`).join("");
       const matOptsHtml = MATERIALS.map(m => `<option value="${m}" ${m === record.material ? "selected" : ""}>${m}</option>`).join("");
@@ -1720,7 +1796,9 @@
           <div class="field"><label>${isHi ? "ड्राइवर" : "Driver"}</label><select id="ed-driver" required>${drvOptsHtml}</select></div>
           <div class="field"><label>${isHi ? "सामग्री" : "Material"}</label><select id="ed-material" required>${matOptsHtml}</select></div>
           <div class="field"><label>${isHi ? "साइट" : "Site"}</label><select id="ed-site" required>${siteOptsHtml}</select></div>
-          <div class="field"><label>${isHi ? "मात्रा / ट्रिप" : "Trips / Qty"}</label><input type="number" step="0.01" id="ed-qty" value="${escapeHtml(record.qty)}" required></div>
+          <div class="field"><label>${isHi ? "फीट (मात्रा)" : "Feet (Quantity)"}</label><input type="number" step="0.01" id="ed-feet" value="${escapeHtml(record.feet ?? "")}" required></div>
+          <div class="field"><label>${isHi ? "ट्रिप्स" : "Trips"}</label><input type="number" step="0.01" id="ed-qty" value="${escapeHtml(record.qty)}" required></div>
+          <div class="field"><label>${isHi ? "रेट (₹)" : "Rate (₹)"}</label><select id="ed-rate" required>${rateOptsHtml}</select></div>
         `;
         setupPoclainLock("ed-vehicle", "ed-driver");
       } else if (type === "diesel") {
@@ -1760,7 +1838,9 @@
           driver: document.getElementById("ed-driver").value,
           material: document.getElementById("ed-material").value,
           site: document.getElementById("ed-site").value,
-          qty: document.getElementById("ed-qty").value
+          feet: document.getElementById("ed-feet").value,
+          qty: document.getElementById("ed-qty").value,
+          rate: document.getElementById("ed-rate").value
         };
       } else if (type === "diesel") {
         payload = {
@@ -1794,7 +1874,9 @@
       let opts = [];
       if (filterType === "trips") {
         opts = [
-          { v: "qty", l: isHi ? "मात्रा / फिट (Qty)" : "Qty / Fit" },
+          { v: "feet", l: isHi ? "फीट (मात्रा)" : "Feet (Quantity)" },
+          { v: "rate", l: isHi ? "रेट (₹)" : "Rate (₹)" },
+          { v: "qty", l: isHi ? "ट्रिप्स" : "Trips" },
           { v: "site", l: isHi ? "साइट" : "Site" },
           { v: "vehicleNo", l: isHi ? "गाड़ी नंबर" : "Vehicle No." },
           { v: "driver", l: isHi ? "ड्राइवर" : "Driver" },
@@ -1834,6 +1916,9 @@
       if (field === "site") {
         const sites = getSiteNames();
         wrap.innerHTML = `<select id="bulk-value"><option value="">${chooseTxt}</option>${sites.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("")}</select>`;
+      } else if (field === "rate") {
+        const rates = getRateValues();
+        wrap.innerHTML = `<select id="bulk-value"><option value="">${chooseTxt}</option>${rates.map(r => `<option value="${escapeHtml(r)}">₹${escapeHtml(r)}</option>`).join("")}</select>`;
       } else if (field === "vehicleNo") {
         const list = filterType === "expenses" ? ["General", ...VEHICLES] : VEHICLES;
         wrap.innerHTML = `<select id="bulk-value"><option value="">${chooseTxt}</option>${list.map(v => `<option value="${v}">${v}</option>`).join("")}</select>`;
@@ -1990,6 +2075,12 @@
         renderBulkValueInput();
       });
 
+      onValue(ref(db, "rates"), (snap) => {
+        ratesData = snap.val() || {};
+        renderRates();
+        renderBulkValueInput();
+      });
+
       onValue(ref(db, "trips"), (snap) => {
         tripsData = snap.val() || {};
         renderAllTables();
@@ -2013,6 +2104,15 @@
       await push(ref(db, "sites"), { name });
       input.value = "";
       showToast(currentLang === "hi" ? "साइट जुड़ गई" : "Site added");
+    });
+
+    document.getElementById("add-rate-btn").addEventListener("click", async () => {
+      const input = document.getElementById("new-rate-input");
+      const value = input.value.trim();
+      if (!value) return;
+      await push(ref(db, "rates"), { value });
+      input.value = "";
+      showToast(currentLang === "hi" ? "रेट जुड़ गया" : "Rate added");
     });
 
     function renderSites() {
@@ -2064,14 +2164,44 @@
       hisabSite.value = prevHisab;
     }
 
+    function renderRates() {
+      const chips = document.getElementById("rate-chips");
+      const tripRateSelect = document.getElementById("trip-rate");
+      const prevRate = tripRateSelect.value;
+
+      chips.innerHTML = "";
+      tripRateSelect.innerHTML = `<option value="">${i18n[currentLang].chooseOpt}</option>`;
+
+      Object.entries(ratesData).forEach(([id, item]) => {
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.innerHTML = `<span>₹${escapeHtml(item.value)}</span><button title="Delete">&times;</button>`;
+        chip.querySelector("button").addEventListener("click", async () => {
+          await remove(ref(db, `rates/${id}`));
+          showToast(currentLang === "hi" ? "रेट हट गया" : "Rate removed");
+        });
+        chips.appendChild(chip);
+
+        const o = document.createElement("option");
+        o.value = item.value;
+        o.textContent = `₹${item.value}`;
+        tripRateSelect.appendChild(o);
+      });
+
+      tripRateSelect.value = prevRate;
+    }
+
     document.getElementById("trip-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const vehicleNo = document.getElementById("trip-vehicle-no").value;
       const driver = document.getElementById("trip-driver").value;
       const material = document.getElementById("trip-material").value;
       const site = document.getElementById("trip-site").value;
-      if (!vehicleNo || !driver || !material || !site) {
-        showToast(currentLang === "hi" ? "सभी विकल्प चुनें" : "Please select all fields");
+      const feet = document.getElementById("trip-feet").value;
+      const qty = document.getElementById("trip-qty").value;
+      const rate = document.getElementById("trip-rate").value;
+      if (!vehicleNo || !driver || !material || !site || !feet || !qty || !rate) {
+        showToast(currentLang === "hi" ? "सभी विकल्प भरें" : "Please fill all fields");
         return;
       }
       const entry = {
@@ -2080,11 +2210,14 @@
         vehicleNo,
         driver,
         material,
-        qty: document.getElementById("trip-qty").value
+        feet,
+        qty,
+        rate
       };
       await push(ref(db, "trips"), entry);
       document.getElementById("trip-form").reset();
       document.getElementById("trip-date").value = todayStr;
+      document.getElementById("trip-qty").value = "1";
       document.getElementById("trip-vehicle-no").dispatchEvent(new Event("change"));
       showToast(currentLang === "hi" ? "ट्रिप स्लिप सेव हो गई" : "Trip slip saved");
       showMenuHome();
@@ -2152,14 +2285,15 @@
       const actionHead = isHi ? "एक्शन" : "Action";
 
       if (type === "trips") {
-        theadEl.innerHTML = `<tr><th>#</th><th>${isHi ? "तारीख" : "Date"}</th><th>${isHi ? "साइट" : "Site"}</th><th>${isHi ? "गाड़ी नं." : "Vehicle No."}</th><th>${isHi ? "ड्राइवर" : "Driver"}</th><th>${isHi ? "सामग्री" : "Material"}</th><th>${isHi ? "मात्रा" : "Qty"}</th>${allowActions ? `<th>${actionHead}</th>` : ""}</tr>`;
+        theadEl.innerHTML = `<tr><th>#</th><th>${isHi ? "तारीख" : "Date"}</th><th>${isHi ? "साइट" : "Site"}</th><th>${isHi ? "गाड़ी नं." : "Vehicle No."}</th><th>${isHi ? "ड्राइवर" : "Driver"}</th><th>${isHi ? "सामग्री" : "Material"}</th><th>${isHi ? "फीट" : "Feet"}</th><th>${isHi ? "ट्रिप्स" : "Trips"}</th><th>${isHi ? "रेट" : "Rate"}</th><th>${isHi ? "राशि (₹)" : "Amount (₹)"}</th>${allowActions ? `<th>${actionHead}</th>` : ""}</tr>`;
         if (rows.length === 0) {
-          tbodyEl.innerHTML = `<tr class="empty-row"><td colspan="${allowActions ? 8 : 7}">${i18n[currentLang].noRecords}</td></tr>`;
+          tbodyEl.innerHTML = `<tr class="empty-row"><td colspan="${allowActions ? 11 : 10}">${i18n[currentLang].noRecords}</td></tr>`;
           return;
         }
         rows.forEach(([id, r], idx) => {
+          const amt = calcTripAmount(r);
           const tr = document.createElement("tr");
-          tr.innerHTML = `<td>${idx + 1}</td><td>${formatDisplayDate(r.date)}</td><td>${escapeHtml(r.site)}</td><td>${escapeHtml(r.vehicleNo)}</td><td>${escapeHtml(r.driver)}</td><td>${escapeHtml(r.material)}</td><td>${escapeHtml(r.qty)}</td>${allowActions ? `<td><div class="action-btns"><button class="btn btn-edit">${editTxt}</button><button class="btn btn-danger">${delTxt}</button></div></td>` : ""}`;
+          tr.innerHTML = `<td>${idx + 1}</td><td>${formatDisplayDate(r.date)}</td><td>${escapeHtml(r.site)}</td><td>${escapeHtml(r.vehicleNo)}</td><td>${escapeHtml(r.driver)}</td><td>${escapeHtml(r.material)}</td><td>${escapeHtml(r.feet ?? "-")}</td><td>${escapeHtml(r.qty)}</td><td>${r.rate ? "₹" + escapeHtml(r.rate) : "-"}</td><td>₹${formatAmount(amt)}</td>${allowActions ? `<td><div class="action-btns"><button class="btn btn-edit">${editTxt}</button><button class="btn btn-danger">${delTxt}</button></div></td>` : ""}`;
           if (allowActions) {
             tr.querySelector(".btn-edit").addEventListener("click", () => openEditModal("trips", id, r));
             tr.querySelector(".btn-danger").addEventListener("click", async () => {
@@ -2223,7 +2357,7 @@
       const q = document.getElementById("search-input").value.trim().toLowerCase();
       const rows = Object.entries(getSourceByType(searchType)).filter(([, r]) => {
         if (!q) return true;
-        return [r.date, formatDisplayDate(r.date), r.site, r.vehicleNo, r.driver, r.material, r.detail]
+        return [r.date, formatDisplayDate(r.date), r.site, r.vehicleNo, r.driver, r.material, r.detail, r.feet, r.rate]
           .filter(Boolean)
           .some(v => String(v).toLowerCase().includes(q));
       }).reverse();
@@ -2286,24 +2420,26 @@
       const isHi = currentLang === "hi";
 
       if (hisabType === "trips") {
-        const totalQty = rows.reduce((s, [, r]) => s + (parseFloat(r.qty) || 0), 0);
+        const totalTrips = rows.reduce((s, [, r]) => s + (parseFloat(r.qty) || 0), 0);
+        const totalAmt = rows.reduce((s, [, r]) => s + calcTripAmount(r), 0);
         statsEl.innerHTML = `
           <div class="stat-box"><div class="stat-label">${isHi ? "कुल एंट्री" : "Total Entries"}</div><div class="stat-val">${rows.length}</div></div>
-          <div class="stat-box"><div class="stat-label">${isHi ? "कुल मात्रा / ट्रिप" : "Total Trips / Qty"}</div><div class="stat-val">${totalQty.toFixed(2)}</div></div>
+          <div class="stat-box"><div class="stat-label">${isHi ? "कुल ट्रिप्स" : "Total Trips"}</div><div class="stat-val">${formatAmount(totalTrips)}</div></div>
+          <div class="stat-box"><div class="stat-label">${isHi ? "कुल राशि" : "Total Amount"}</div><div class="stat-val">₹${formatAmount(totalAmt)}</div></div>
         `;
       } else if (hisabType === "diesel") {
         const totalLiters = rows.reduce((s, [, r]) => s + (parseFloat(r.liters) || 0), 0);
         const totalAmt = rows.reduce((s, [, r]) => s + (parseFloat(r.amount) || 0), 0);
         statsEl.innerHTML = `
           <div class="stat-box"><div class="stat-label">${isHi ? "कुल एंट्री" : "Total Entries"}</div><div class="stat-val">${rows.length}</div></div>
-          <div class="stat-box"><div class="stat-label">${isHi ? "कुल लीटर" : "Total Liters"}</div><div class="stat-val">${totalLiters.toFixed(2)} L</div></div>
-          <div class="stat-box"><div class="stat-label">${isHi ? "कुल राशि" : "Total Amount"}</div><div class="stat-val">₹${totalAmt.toFixed(2)}</div></div>
+          <div class="stat-box"><div class="stat-label">${isHi ? "कुल लीटर" : "Total Liters"}</div><div class="stat-val">${formatAmount(totalLiters)} L</div></div>
+          <div class="stat-box"><div class="stat-label">${isHi ? "कुल राशि" : "Total Amount"}</div><div class="stat-val">₹${formatAmount(totalAmt)}</div></div>
         `;
       } else {
         const totalAmt = rows.reduce((s, [, r]) => s + (parseFloat(r.amount) || 0), 0);
         statsEl.innerHTML = `
           <div class="stat-box"><div class="stat-label">${isHi ? "कुल एंट्री" : "Total Entries"}</div><div class="stat-val">${rows.length}</div></div>
-          <div class="stat-box"><div class="stat-label">${isHi ? "कुल दैनिक खर्चा" : "Total Daily Expense"}</div><div class="stat-val">₹${totalAmt.toFixed(2)}</div></div>
+          <div class="stat-box"><div class="stat-label">${isHi ? "कुल दैनिक खर्चा" : "Total Daily Expense"}</div><div class="stat-val">₹${formatAmount(totalAmt)}</div></div>
         `;
       }
 
@@ -2331,155 +2467,206 @@
       document.getElementById(id).addEventListener("change", renderHisab);
     });
 
-    document.getElementById("hisab-pdf-btn").addEventListener("click", async () => {
+    async function buildHisabPdf() {
       const rows = getHisabRows();
-      if (rows.length === 0) {
+      if (rows.length === 0) return null;
+
+      const selectedSite = document.getElementById("h-site").value;
+      const uniqueSites = [...new Set(rows.map(([, r]) => r.site).filter(Boolean))];
+      const siteHeading = selectedSite
+        ? `${selectedSite} SITE`
+        : (uniqueSites.length === 1 ? `${uniqueSites[0]} SITE` : "ALL SITES");
+
+      let typeLabel = "TRIPS DETAILS";
+      let headers = [];
+      let bodyHtml = "";
+      let totalRowHtml = "";
+
+      if (hisabType === "trips") {
+        typeLabel = "TRIPS DETAILS";
+        headers = ["SN", "DATE", "SITE", "VEHICLE NO", "DRIVER", "MATERIAL", "FEET", "TRIPS", "RATE", "AMOUNT"];
+        let totalTrips = 0;
+        let totalAmt = 0;
+        bodyHtml = rows.map(([, r], i) => {
+          const amt = calcTripAmount(r);
+          totalTrips += parseFloat(r.qty) || 0;
+          totalAmt += amt;
+          return `<tr>
+            <td>${i + 1}</td>
+            <td>${formatDisplayDate(r.date)}</td>
+            <td>${escapeHtml(r.site)}</td>
+            <td>${escapeHtml(r.vehicleNo)}</td>
+            <td>${escapeHtml(r.driver)}</td>
+            <td>${escapeHtml(r.material)}</td>
+            <td>${escapeHtml(r.feet ?? "-")}</td>
+            <td>${escapeHtml(r.qty)}</td>
+            <td>${r.rate ? "₹" + escapeHtml(r.rate) : "-"}</td>
+            <td>₹${formatAmount(amt)}</td>
+          </tr>`;
+        }).join("");
+        totalRowHtml = `<tr class="pdf-row-total">
+          <td colspan="7">TOTAL</td>
+          <td>${formatAmount(totalTrips)}</td>
+          <td>-</td>
+          <td>₹${formatAmount(totalAmt)}</td>
+        </tr>`;
+      } else if (hisabType === "diesel") {
+        typeLabel = "DIESEL DETAILS";
+        headers = ["SN", "DATE", "SITE", "VEHICLE NO", "DRIVER", "LITERS", "AMOUNT"];
+        let totalLiters = 0;
+        let totalAmt = 0;
+        bodyHtml = rows.map(([, r], i) => {
+          totalLiters += parseFloat(r.liters) || 0;
+          totalAmt += parseFloat(r.amount) || 0;
+          return `<tr>
+            <td>${i + 1}</td>
+            <td>${formatDisplayDate(r.date)}</td>
+            <td>${escapeHtml(r.site)}</td>
+            <td>${escapeHtml(r.vehicleNo)}</td>
+            <td>${escapeHtml(r.driver)}</td>
+            <td>${escapeHtml(r.liters)}</td>
+            <td>₹${escapeHtml(r.amount)}</td>
+          </tr>`;
+        }).join("");
+        totalRowHtml = `<tr class="pdf-row-total">
+          <td colspan="5">TOTAL</td>
+          <td>${formatAmount(totalLiters)} L</td>
+          <td>₹${formatAmount(totalAmt)}</td>
+        </tr>`;
+      } else {
+        typeLabel = "DAILY EXPENSE DETAILS";
+        headers = ["SN", "DATE", "SITE", "VEHICLE NO", "DETAIL", "AMOUNT"];
+        let totalAmt = 0;
+        bodyHtml = rows.map(([, r], i) => {
+          totalAmt += parseFloat(r.amount) || 0;
+          return `<tr>
+            <td>${i + 1}</td>
+            <td>${formatDisplayDate(r.date)}</td>
+            <td>${escapeHtml(r.site)}</td>
+            <td>${escapeHtml(r.vehicleNo || "General")}</td>
+            <td>${escapeHtml(r.detail)}</td>
+            <td>₹${escapeHtml(r.amount)}</td>
+          </tr>`;
+        }).join("");
+        totalRowHtml = `<tr class="pdf-row-total">
+          <td colspan="5">TOTAL</td>
+          <td>₹${formatAmount(totalAmt)}</td>
+        </tr>`;
+      }
+
+      const colCount = headers.length;
+      const stage = document.getElementById("pdf-render-stage");
+      stage.innerHTML = `
+        <table class="pdf-excel-table">
+          <thead>
+            <tr class="pdf-row-shri"><td colspan="${colCount}">|| श्री ||</td></tr>
+            <tr class="pdf-row-title"><td colspan="${colCount}">${escapeHtml(siteHeading)} ${typeLabel}</td></tr>
+            <tr class="pdf-row-head">${headers.map(h => `<th>${h}</th>`).join("")}</tr>
+          </thead>
+          <tbody>
+            ${bodyHtml}
+            ${totalRowHtml}
+          </tbody>
+        </table>
+      `;
+
+      const canvas = await html2canvas(stage, {
+        scale: 2,
+        backgroundColor: "#ffffff",
+        useCORS: true
+      });
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 8;
+      const usableW = pageW - margin * 2;
+      const usableH = pageH - margin * 2;
+
+      const pxPerMm = canvas.width / usableW;
+      const pageHeightPx = Math.floor(usableH * pxPerMm);
+
+      let renderedPx = 0;
+      let pageIndex = 0;
+
+      while (renderedPx < canvas.height) {
+        const sliceH = Math.min(pageHeightPx, canvas.height - renderedPx);
+        const sliceCanvas = document.createElement("canvas");
+        sliceCanvas.width = canvas.width;
+        sliceCanvas.height = sliceH;
+        const ctx = sliceCanvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+        ctx.drawImage(canvas, 0, renderedPx, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
+
+        const imgData = sliceCanvas.toDataURL("image/png");
+        if (pageIndex > 0) doc.addPage();
+        const sliceHmm = sliceH / pxPerMm;
+        doc.addImage(imgData, "PNG", margin, margin, usableW, sliceHmm);
+
+        renderedPx += sliceH;
+        pageIndex++;
+      }
+
+      stage.innerHTML = "";
+      const safeName = (selectedSite || hisabType).replace(/\s+/g, "_");
+      const fileName = `Neelkanth_${safeName}_${hisabType}_${todayStr}.pdf`;
+      return { doc, fileName };
+    }
+
+    document.getElementById("hisab-pdf-btn").addEventListener("click", async () => {
+      if (getHisabRows().length === 0) {
         showToast(currentLang === "hi" ? "PDF डाउनलोड करने के लिए कोई डेटा नहीं है" : "No records available to download PDF");
         return;
       }
-
       const btn = document.getElementById("hisab-pdf-btn");
       const oldText = btn.textContent;
       btn.disabled = true;
       btn.textContent = currentLang === "hi" ? "PDF बन रही है..." : "Generating PDF...";
-
       try {
-        const selectedSite = document.getElementById("h-site").value;
-        const uniqueSites = [...new Set(rows.map(([, r]) => r.site).filter(Boolean))];
-        const siteHeading = selectedSite
-          ? `${selectedSite} SITE`
-          : (uniqueSites.length === 1 ? `${uniqueSites[0]} SITE` : "ALL SITES");
-
-        let typeLabel = "TRIPS DETAILS";
-        let headers = [];
-        let bodyHtml = "";
-        let totalRowHtml = "";
-
-        if (hisabType === "trips") {
-          typeLabel = "TRIPS DETAILS";
-          headers = ["SN", "DATE", "SITE", "VEHICLE NO", "DRIVER", "MATERIAL", "QUANTITY"];
-          let totalQty = 0;
-          bodyHtml = rows.map(([, r], i) => {
-            totalQty += parseFloat(r.qty) || 0;
-            return `<tr>
-              <td>${i + 1}</td>
-              <td>${formatDisplayDate(r.date)}</td>
-              <td>${escapeHtml(r.site)}</td>
-              <td>${escapeHtml(r.vehicleNo)}</td>
-              <td>${escapeHtml(r.driver)}</td>
-              <td>${escapeHtml(r.material)}</td>
-              <td>${escapeHtml(r.qty)}</td>
-            </tr>`;
-          }).join("");
-          totalRowHtml = `<tr class="pdf-row-total">
-            <td colspan="6">TOTAL</td>
-            <td>${totalQty.toFixed(2)}</td>
-          </tr>`;
-        } else if (hisabType === "diesel") {
-          typeLabel = "DIESEL DETAILS";
-          headers = ["SN", "DATE", "SITE", "VEHICLE NO", "DRIVER", "LITERS", "AMOUNT"];
-          let totalLiters = 0;
-          let totalAmt = 0;
-          bodyHtml = rows.map(([, r], i) => {
-            totalLiters += parseFloat(r.liters) || 0;
-            totalAmt += parseFloat(r.amount) || 0;
-            return `<tr>
-              <td>${i + 1}</td>
-              <td>${formatDisplayDate(r.date)}</td>
-              <td>${escapeHtml(r.site)}</td>
-              <td>${escapeHtml(r.vehicleNo)}</td>
-              <td>${escapeHtml(r.driver)}</td>
-              <td>${escapeHtml(r.liters)}</td>
-              <td>₹${escapeHtml(r.amount)}</td>
-            </tr>`;
-          }).join("");
-          totalRowHtml = `<tr class="pdf-row-total">
-            <td colspan="5">TOTAL</td>
-            <td>${totalLiters.toFixed(2)} L</td>
-            <td>₹${totalAmt.toFixed(2)}</td>
-          </tr>`;
-        } else {
-          typeLabel = "DAILY EXPENSE DETAILS";
-          headers = ["SN", "DATE", "SITE", "VEHICLE NO", "DETAIL", "AMOUNT"];
-          let totalAmt = 0;
-          bodyHtml = rows.map(([, r], i) => {
-            totalAmt += parseFloat(r.amount) || 0;
-            return `<tr>
-              <td>${i + 1}</td>
-              <td>${formatDisplayDate(r.date)}</td>
-              <td>${escapeHtml(r.site)}</td>
-              <td>${escapeHtml(r.vehicleNo || "General")}</td>
-              <td>${escapeHtml(r.detail)}</td>
-              <td>₹${escapeHtml(r.amount)}</td>
-            </tr>`;
-          }).join("");
-          totalRowHtml = `<tr class="pdf-row-total">
-            <td colspan="5">TOTAL</td>
-            <td>₹${totalAmt.toFixed(2)}</td>
-          </tr>`;
+        const result = await buildHisabPdf();
+        if (result) {
+          result.doc.save(result.fileName);
+          showToast(currentLang === "hi" ? "PDF डाउनलोड हो गया" : "PDF downloaded");
         }
-
-        const colCount = headers.length;
-        const stage = document.getElementById("pdf-render-stage");
-        stage.innerHTML = `
-          <table class="pdf-excel-table">
-            <thead>
-              <tr class="pdf-row-shri"><td colspan="${colCount}">श्री</td></tr>
-              <tr class="pdf-row-title"><td colspan="${colCount}">${escapeHtml(siteHeading)} ${typeLabel}</td></tr>
-              <tr class="pdf-row-head">${headers.map(h => `<th>${h}</th>`).join("")}</tr>
-            </thead>
-            <tbody>
-              ${bodyHtml}
-              ${totalRowHtml}
-            </tbody>
-          </table>
-        `;
-
-        const canvas = await html2canvas(stage, {
-          scale: 2,
-          backgroundColor: "#ffffff",
-          useCORS: true
-        });
-
-        const { jsPDF } = window.jspdf;
-        const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
-        const pageW = doc.internal.pageSize.getWidth();
-        const pageH = doc.internal.pageSize.getHeight();
-        const margin = 8;
-        const usableW = pageW - margin * 2;
-        const usableH = pageH - margin * 2;
-
-        const pxPerMm = canvas.width / usableW;
-        const pageHeightPx = Math.floor(usableH * pxPerMm);
-
-        let renderedPx = 0;
-        let pageIndex = 0;
-
-        while (renderedPx < canvas.height) {
-          const sliceH = Math.min(pageHeightPx, canvas.height - renderedPx);
-          const sliceCanvas = document.createElement("canvas");
-          sliceCanvas.width = canvas.width;
-          sliceCanvas.height = sliceH;
-          const ctx = sliceCanvas.getContext("2d");
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
-          ctx.drawImage(canvas, 0, renderedPx, canvas.width, sliceH, 0, 0, canvas.width, sliceH);
-
-          const imgData = sliceCanvas.toDataURL("image/png");
-          if (pageIndex > 0) doc.addPage();
-          const sliceHmm = sliceH / pxPerMm;
-          doc.addImage(imgData, "PNG", margin, margin, usableW, sliceHmm);
-
-          renderedPx += sliceH;
-          pageIndex++;
-        }
-
-        stage.innerHTML = "";
-        const safeName = (selectedSite || hisabType).replace(/\s+/g, "_");
-        doc.save(`Neelkanth_${safeName}_${hisabType}_${todayStr}.pdf`);
-        showToast(currentLang === "hi" ? "PDF डाउनलोड हो गया" : "PDF downloaded");
       } catch (err) {
         showToast(currentLang === "hi" ? "PDF बनाने में समस्या आई" : "Failed to generate PDF");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
+    });
+
+    document.getElementById("hisab-share-btn").addEventListener("click", async () => {
+      if (getHisabRows().length === 0) {
+        showToast(currentLang === "hi" ? "शेयर करने के लिए कोई डेटा नहीं है" : "No records available to share");
+        return;
+      }
+      const btn = document.getElementById("hisab-share-btn");
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = currentLang === "hi" ? "तैयार हो रही है..." : "Preparing...";
+      try {
+        const result = await buildHisabPdf();
+        if (!result) return;
+        const pdfBlob = result.doc.output("blob");
+        const pdfFile = new File([pdfBlob], result.fileName, { type: "application/pdf" });
+
+        if (navigator.canShare && navigator.canShare({ files: [pdfFile] })) {
+          await navigator.share({
+            files: [pdfFile],
+            title: "Neelkanth Construction Hisab",
+            text: result.fileName
+          });
+        } else {
+          result.doc.save(result.fileName);
+          showToast(currentLang === "hi" ? "ब्राउज़र डायरेक्ट शेयर सपोर्ट नहीं करता, PDF डाउनलोड हो गई" : "Direct share unsupported here, PDF downloaded");
+        }
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          showToast(currentLang === "hi" ? "शेयर करने में समस्या आई" : "Could not share PDF");
+        }
       } finally {
         btn.disabled = false;
         btn.textContent = oldText;
